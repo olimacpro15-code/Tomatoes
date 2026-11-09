@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tomatoes.empleados.EmpleadoServiceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.791 s -- in com.tomatoes.empleados.EmpleadoServiceTest
