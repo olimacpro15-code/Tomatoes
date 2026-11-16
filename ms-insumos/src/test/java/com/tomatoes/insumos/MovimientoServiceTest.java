@@ -65,6 +65,20 @@ class MovimientoServiceTest {
     }
 
     @Test
+    void salidaIgualAlStockDisponibleSeAcepta() {
+        when(insumos.findById("i1")).thenReturn(Optional.of(insumo));
+        when(mongo.findAndModify(any(Query.class), any(UpdateDefinition.class), any(FindAndModifyOptions.class), eq(Insumo.class)))
+                .thenReturn(insumo);
+        when(movimientos.save(any(Movimiento.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Movimiento movimiento = servicio.salida(new MovimientoRequest("i1", 10.0, null, null), usuario);
+
+        assertEquals(TipoMovimiento.SALIDA, movimiento.getTipo());
+        assertEquals(10.0, movimiento.getCantidad());
+        verify(movimientos).save(any(Movimiento.class));
+    }
+
+    @Test
     void consumoExigeCosecha() {
         assertThrows(NegocioException.class,
                 () -> servicio.consumo(new MovimientoRequest("i1", 1.0, "  ", null), usuario));

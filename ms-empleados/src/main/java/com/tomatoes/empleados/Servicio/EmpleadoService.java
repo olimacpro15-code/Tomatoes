@@ -1,6 +1,7 @@
 package com.tomatoes.empleados.Servicio;
 
 import com.tomatoes.empleados.Dto.EmpleadoRequest;
+import com.tomatoes.empleados.Dto.TarifaEmpleadoResponse;
 import com.tomatoes.empleados.Entidades.Empleado;
 import com.tomatoes.empleados.Entidades.Estado;
 import com.tomatoes.empleados.Entidades.Rol;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -59,6 +61,24 @@ public class EmpleadoService {
         Empleado e = obtener(id);
         e.setRol(rol);
         return repo.save(e);
+    }
+
+    public List<TarifaEmpleadoResponse> listarTarifasHora() {
+        return repo.findAll(Sort.by("apellidos", "nombres")).stream()
+                .map(e -> new TarifaEmpleadoResponse(e.getId(), e.getNombres() + " " + e.getApellidos(),
+                        e.getCargo(), e.getTarifaHora()))
+                .toList();
+    }
+
+    public TarifaEmpleadoResponse definirTarifaHora(String id, BigDecimal tarifaHora) {
+        if (tarifaHora == null || tarifaHora.signum() < 0) {
+            throw new NegocioException("La tarifa por hora no puede ser negativa.");
+        }
+        Empleado empleado = obtener(id);
+        empleado.setTarifaHora(tarifaHora);
+        Empleado guardado = repo.save(empleado);
+        return new TarifaEmpleadoResponse(guardado.getId(), guardado.getNombres() + " " + guardado.getApellidos(),
+                guardado.getCargo(), guardado.getTarifaHora());
     }
 
     /** Borrado lógico: el empleado se conserva para mantener el historial de jornadas y cosechas. */

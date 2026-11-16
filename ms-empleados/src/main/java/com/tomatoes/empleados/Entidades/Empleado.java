@@ -1,6 +1,7 @@
 package com.tomatoes.empleados.Entidades;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -22,6 +23,8 @@ public class Empleado {
     private Rol rol;
     private Estado estado;
     private LocalDate fechaIngreso;
+    @JsonIgnore
+    private BigDecimal tarifaHora;
 
     public Empleado() {}
 
@@ -45,4 +48,6 @@ public class Empleado {
     public void setEstado(Estado estado) { this.estado = estado; }
     public LocalDate getFechaIngreso() { return fechaIngreso; }
     public void setFechaIngreso(LocalDate fechaIngreso) { this.fechaIngreso = fechaIngreso; }
+    public BigDecimal getTarifaHora() { return tarifaHora; }
+    public void setTarifaHora(BigDecimal tarifaHora) { this.tarifaHora = tarifaHora; }
 }

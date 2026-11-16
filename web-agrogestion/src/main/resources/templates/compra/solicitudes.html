@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Solicitudes de compra', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Solicitudes de compra</h1>
+            <p class="subtitulo-pagina">Solicitudes creadas para reponer insumos con stock bajo.</p>
+        </div>
+        <a class="btn btn-primary" sec:authorize="hasRole('ANALISTA_COMPRAS')" th:href="@{/compras/solicitudes/nueva}">
+            <i class="bi bi-cart-plus me-1"></i>Nueva solicitud
+        </a>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(solicitudes)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin solicitudes', 'Aún no se han creado solicitudes de compra.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(solicitudes)}">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Insumo</th><th class="num">Cantidad</th><th>Proveedor</th><th>Solicitante</th><th>Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${solicitudes}">
+                    <td th:text="${s.fechaSolicitud}">Fecha</td>
+                    <td class="fw-semibold" th:text="${s.insumoNombre}">Insumo</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(s.cantidad, 1, 'POINT', 2, 'COMMA')}">0</td>
+                    <td th:text="${s.proveedorNombre}">Proveedor</td>
+                    <td th:text="${s.solicitanteNombre}">Solicitante</td>
+                    <td><span class="badge-t b-activo" th:text="#{${'estado.' + s.estado}}">Solicitada</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

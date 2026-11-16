@@ -26,14 +26,14 @@ public class ProveedorRestControlador {
 
     @Operation(summary = "Listar proveedores")
     @GetMapping
-    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS')")
     public List<Proveedor> listar() {
         return servicio.listar();
     }
 
     @Operation(summary = "Consultar un proveedor por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS')")
     public Proveedor obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }

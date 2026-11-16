@@ -44,10 +44,18 @@
             <th:block th:replace="~{fragments/componentes :: item('/proveedores','truck','Proveedores')}"></th:block>
             <th:block th:replace="~{fragments/componentes :: item('/movimientos','arrow-left-right','Movimientos')}"></th:block>
         </th:block>
+        <th:block sec:authorize="hasAnyRole('ANALISTA_COMPRAS','BODEGA','ADMINISTRADOR')">
+            <div class="nav-grupo">Compras</div>
+            <th:block th:replace="~{fragments/componentes :: item('/compras/solicitudes','cart-check','Solicitudes de compra')}"></th:block>
+        </th:block>
 
         <th:block sec:authorize="hasAnyRole('SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO')">
             <div class="nav-grupo">Personal</div>
             <th:block th:replace="~{fragments/componentes :: item('/empleados','people','Empleados')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('CONTADOR')">
+            <div class="nav-grupo">Personal</div>
+            <th:block th:replace="~{fragments/componentes :: item('/tarifas-hora','cash-coin','Tarifas por hora')}"></th:block>
         </th:block>
         <th:block sec:authorize="hasRole('ADMINISTRADOR')">
             <th:block th:replace="~{fragments/componentes :: item('/roles','shield-check','Roles y permisos')}"></th:block>

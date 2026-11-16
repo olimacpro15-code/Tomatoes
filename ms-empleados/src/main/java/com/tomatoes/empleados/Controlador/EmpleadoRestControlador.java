@@ -2,6 +2,8 @@ package com.tomatoes.empleados.Controlador;
 
 import com.tomatoes.empleados.Dto.CambioRolRequest;
 import com.tomatoes.empleados.Dto.EmpleadoRequest;
+import com.tomatoes.empleados.Dto.TarifaEmpleadoResponse;
+import com.tomatoes.empleados.Dto.TarifaHoraRequest;
 import com.tomatoes.empleados.Entidades.Empleado;
 import com.tomatoes.empleados.Entidades.Estado;
 import com.tomatoes.empleados.Seguridad.UsuarioAutenticado;
@@ -75,5 +77,19 @@ public class EmpleadoRestControlador {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Empleado cambiarRol(@PathVariable String id, @Valid @RequestBody CambioRolRequest request) {
         return servicio.cambiarRol(id, request.rol());
+    }
+
+    @Operation(summary = "Listar empleados y sus tarifas por hora")
+    @GetMapping("/tarifas-hora")
+    @PreAuthorize("hasRole('CONTADOR')")
+    public List<TarifaEmpleadoResponse> listarTarifasHora() {
+        return servicio.listarTarifasHora();
+    }
+
+    @Operation(summary = "Definir tarifa por hora de un empleado")
+    @PutMapping("/{id}/tarifa-hora")
+    @PreAuthorize("hasRole('CONTADOR')")
+    public TarifaEmpleadoResponse definirTarifaHora(@PathVariable String id, @Valid @RequestBody TarifaHoraRequest request) {
+        return servicio.definirTarifaHora(id, request.tarifaHora());
     }
 }

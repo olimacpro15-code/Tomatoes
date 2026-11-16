@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Tarifas por hora', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Tarifas por hora</h1>
+            <p class="subtitulo-pagina">Defina la tarifa vigente de cada empleado. El valor debe ser igual o mayor que cero.</p>
+        </div>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(empleados)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin empleados', 'No hay empleados registrados para definir tarifas.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(empleados)}">
+            <table class="tabla">
+                <thead><tr><th>Empleado</th><th>Cargo</th><th>Tarifa vigente por hora</th><th class="num">Actualizar tarifa</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${empleados}">
+                    <td class="fw-semibold" th:text="${e.nombre}">Empleado</td>
+                    <td th:text="${e.cargo}">Cargo</td>
+                    <td>
+                        <span th:if="${e.tarifaHora != null}" th:text="${'$ ' + #numbers.formatDecimal(e.tarifaHora, 1, 'POINT', 2, 'COMMA')}">$ 0,00</span>
+                        <span th:unless="${e.tarifaHora != null}" class="text-secondary">Sin definir</span>
+                    </td>
+                    <td class="num">
+                        <form class="d-flex justify-content-end gap-2" method="post" th:action="@{/tarifas-hora/{id}(id=${e.id})}">
+                            <input type="number" class="form-control form-control-sm" style="max-width: 180px"
+                                   name="tarifaHora" min="0" step="0.01" required th:value="${e.tarifaHora}"
+                                   th:attr="aria-label=|Tarifa por hora de ${e.nombre}|">
+                            <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
