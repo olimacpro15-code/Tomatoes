@@ -19,6 +19,10 @@ public class SolicitudCompra {
     private String solicitanteId;
     private String solicitanteNombre;
     private LocalDateTime fechaSolicitud;
+    private LocalDateTime fechaEmision;
+    private LocalDateTime fechaRecepcion;
+    private String receptorId;
+    private String receptorNombre;
 
     public SolicitudCompra() {}
 
@@ -42,4 +46,12 @@ public class SolicitudCompra {
     public void setSolicitanteNombre(String solicitanteNombre) { this.solicitanteNombre = solicitanteNombre; }
     public LocalDateTime getFechaSolicitud() { return fechaSolicitud; }
     public void setFechaSolicitud(LocalDateTime fechaSolicitud) { this.fechaSolicitud = fechaSolicitud; }
+    public LocalDateTime getFechaEmision() { return fechaEmision; }
+    public void setFechaEmision(LocalDateTime fechaEmision) { this.fechaEmision = fechaEmision; }
+    public LocalDateTime getFechaRecepcion() { return fechaRecepcion; }
+    public void setFechaRecepcion(LocalDateTime fechaRecepcion) { this.fechaRecepcion = fechaRecepcion; }
+    public String getReceptorId() { return receptorId; }
+    public void setReceptorId(String receptorId) { this.receptorId = receptorId; }
+    public String getReceptorNombre() { return receptorNombre; }
+    public void setReceptorNombre(String receptorNombre) { this.receptorNombre = receptorNombre; }
 }

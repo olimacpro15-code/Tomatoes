@@ -3,6 +3,7 @@ package com.tomatoes.web.Controlador;
 import com.tomatoes.web.Excepciones.ApiException;
 import com.tomatoes.web.Servicio.ClienteApi;
 import com.tomatoes.web.Servicio.ClienteApi.Ms;
+import com.tomatoes.web.Util.Accion;
 import com.tomatoes.web.Util.Datos;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -48,6 +49,30 @@ public class CompraWebControlador {
         } catch (ApiException e) {
             return formulario(model, cuerpo, String.valueOf(cuerpo.get("insumoId")), e);
         }
+    }
+
+    @PostMapping("/compras/solicitudes/{id}/emitir")
+    @PreAuthorize(ANALISTA_COMPRAS)
+    public String emitir(@PathVariable String id, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/compras/solicitudes",
+                () -> api.accion(Ms.INSUMOS, HttpMethod.PUT, "/api/compras/solicitudes/" + id + "/emitir"),
+                "Orden de compra emitida.");
+    }
+
+    @PostMapping("/compras/solicitudes/{id}/cancelar")
+    @PreAuthorize(ANALISTA_COMPRAS)
+    public String cancelar(@PathVariable String id, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/compras/solicitudes",
+                () -> api.accion(Ms.INSUMOS, HttpMethod.PUT, "/api/compras/solicitudes/" + id + "/cancelar"),
+                "Orden de compra cancelada.");
+    }
+
+    @PostMapping("/compras/solicitudes/{id}/recibir")
+    @PreAuthorize("hasRole('BODEGA')")
+    public String recibir(@PathVariable String id, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/compras/solicitudes",
+                () -> api.accion(Ms.INSUMOS, HttpMethod.PUT, "/api/compras/solicitudes/" + id + "/recibir"),
+                "Recepción registrada y stock actualizado.");
     }
 
     private String formulario(Model model, Map<String, Object> datos, String insumoId, ApiException e) {

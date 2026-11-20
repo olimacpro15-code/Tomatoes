@@ -18,6 +18,11 @@ public class Cosecha {
     private EstadoCosecha estado;
     private Double cantidadKg;
     private Calidad calidad;
+    private EstadoInspeccion estadoInspeccion = EstadoInspeccion.PENDIENTE;
+    private String inspectorId;
+    private String inspectorNombre;
+    private LocalDate fechaInspeccion;
+    private String observacionCalidad;
     private List<String> empleadosIds = new ArrayList<>();
     private List<InsumoUsado> insumosUsados = new ArrayList<>();
 
@@ -37,6 +42,16 @@ public class Cosecha {
     public void setCantidadKg(Double cantidadKg) { this.cantidadKg = cantidadKg; }
     public Calidad getCalidad() { return calidad; }
     public void setCalidad(Calidad calidad) { this.calidad = calidad; }
+    public EstadoInspeccion getEstadoInspeccion() { return estadoInspeccion; }
+    public void setEstadoInspeccion(EstadoInspeccion estadoInspeccion) { this.estadoInspeccion = estadoInspeccion; }
+    public String getInspectorId() { return inspectorId; }
+    public void setInspectorId(String inspectorId) { this.inspectorId = inspectorId; }
+    public String getInspectorNombre() { return inspectorNombre; }
+    public void setInspectorNombre(String inspectorNombre) { this.inspectorNombre = inspectorNombre; }
+    public LocalDate getFechaInspeccion() { return fechaInspeccion; }
+    public void setFechaInspeccion(LocalDate fechaInspeccion) { this.fechaInspeccion = fechaInspeccion; }
+    public String getObservacionCalidad() { return observacionCalidad; }
+    public void setObservacionCalidad(String observacionCalidad) { this.observacionCalidad = observacionCalidad; }
     public List<String> getEmpleadosIds() { return empleadosIds; }
     public void setEmpleadosIds(List<String> empleadosIds) { this.empleadosIds = empleadosIds; }
     public List<InsumoUsado> getInsumosUsados() { return insumosUsados; }

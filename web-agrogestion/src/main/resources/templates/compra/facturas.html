@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Facturas de proveedores', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Facturas de proveedores</h1>
+            <p class="subtitulo-pagina">Registro contable de facturas asociadas a órdenes recibidas.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/compras/facturas/nueva}">
+            <i class="bi bi-receipt me-1"></i>Registrar factura
+        </a>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(facturas)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin facturas', 'Aún no se han registrado facturas de proveedores.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(facturas)}">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th>Orden</th><th class="num">Monto</th><th>Registrada por</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${facturas}">
+                    <td th:text="${f.fechaFactura}">Fecha</td>
+                    <td class="fw-semibold" th:text="${f.numeroFactura}">Factura</td>
+                    <td th:text="${f.proveedorNombre}">Proveedor</td>
+                    <td th:text="${f.ordenCompraId}">Orden</td>
+                    <td class="num" th:text="${'$ ' + #numbers.formatDecimal(f.monto, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                    <td th:text="${f.contadorNombre}">Contador</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

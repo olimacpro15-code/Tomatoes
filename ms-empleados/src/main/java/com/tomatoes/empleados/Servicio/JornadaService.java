@@ -1,15 +1,24 @@
 package com.tomatoes.empleados.Servicio;
 
 import com.tomatoes.empleados.Dto.JornadaRequest;
+import com.tomatoes.empleados.Dto.RevisionJornadaRequest;
+import com.tomatoes.empleados.Dto.ResumenCostoLaboral;
 import com.tomatoes.empleados.Dto.ResumenHoras;
 import com.tomatoes.empleados.Entidades.Empleado;
+import com.tomatoes.empleados.Entidades.EstadoJornada;
 import com.tomatoes.empleados.Entidades.Jornada;
+import com.tomatoes.empleados.Excepciones.NegocioException;
+import com.tomatoes.empleados.Excepciones.NoEncontradoException;
 import com.tomatoes.empleados.Repositorio.EmpleadoRepository;
 import com.tomatoes.empleados.Repositorio.JornadaRepository;
+import com.tomatoes.empleados.Seguridad.UsuarioAutenticado;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,7 +44,25 @@ public class JornadaService {
         j.setLabor(r.labor().trim());
         j.setCosechaId(r.cosechaId() == null || r.cosechaId().isBlank() ? null : r.cosechaId());
         j.setObservaciones(r.observaciones());
+        j.setEstadoRevision(EstadoJornada.PENDIENTE);
         return repo.save(j);
+    }
+
+    public Jornada revisar(String jornadaId, RevisionJornadaRequest request, UsuarioAutenticado revisor) {
+        if (request.estado() != EstadoJornada.APROBADA && request.estado() != EstadoJornada.RECHAZADA) {
+            throw new NegocioException("La revisión debe aprobar o rechazar la jornada.");
+        }
+        Jornada jornada = repo.findById(jornadaId)
+                .orElseThrow(() -> new NoEncontradoException("No existe la jornada con id " + jornadaId));
+        if (jornada.getEstadoRevision() != null && jornada.getEstadoRevision() != EstadoJornada.PENDIENTE) {
+            throw new NegocioException("La jornada ya fue revisada.");
+        }
+        jornada.setEstadoRevision(request.estado());
+        jornada.setRevisorId(revisor.id());
+        jornada.setRevisorNombre(revisor.nombre());
+        jornada.setFechaRevision(LocalDateTime.now());
+        jornada.setObservacionRevision(request.observacion());
+        return repo.save(jornada);
     }
 
     public List<Jornada> deEmpleado(String empleadoId) {
@@ -64,5 +91,27 @@ public class JornadaService {
                         en.getValue().stream().mapToDouble(Jornada::getHoras).sum(), en.getValue().size()))
                 .sorted(Comparator.comparingDouble(ResumenHoras::totalHoras).reversed())
                 .collect(Collectors.toList());
+    }
+
+    public List<ResumenCostoLaboral> reporteCostos(LocalDate desde, LocalDate hasta) {
+        Map<String, List<Jornada>> porEmpleado = listar(null, desde, hasta).stream()
+                .filter(j -> j.getEstadoRevision() == EstadoJornada.APROBADA)
+                .collect(Collectors.groupingBy(Jornada::getEmpleadoId));
+        Map<String, Empleado> catalogo = empleados.findAllById(porEmpleado.keySet()).stream()
+                .collect(Collectors.toMap(Empleado::getId, e -> e));
+        return porEmpleado.entrySet().stream().map(entry -> {
+            Empleado empleado = catalogo.get(entry.getKey());
+            if (empleado == null || empleado.getTarifaHora() == null) {
+                throw new NegocioException("El empleado " + entry.getKey()
+                        + " no tiene una tarifa por hora configurada.");
+            }
+            BigDecimal horas = entry.getValue().stream()
+                    .map(j -> BigDecimal.valueOf(j.getHoras()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal costo = horas.multiply(empleado.getTarifaHora()).setScale(2, RoundingMode.HALF_UP);
+            return new ResumenCostoLaboral(empleado.getId(),
+                    empleado.getNombres() + " " + empleado.getApellidos(),
+                    horas.doubleValue(), entry.getValue().size(), empleado.getTarifaHora(), costo);
+        }).sorted(Comparator.comparing(ResumenCostoLaboral::costoTotal).reversed()).collect(Collectors.toList());
     }
 }

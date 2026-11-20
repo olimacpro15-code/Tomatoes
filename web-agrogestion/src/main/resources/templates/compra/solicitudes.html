@@ -6,7 +6,7 @@
     <div class="pagina-encabezado">
         <div>
             <h1 class="titulo-pagina">Solicitudes de compra</h1>
-            <p class="subtitulo-pagina">Solicitudes creadas para reponer insumos con stock bajo.</p>
+            <p class="subtitulo-pagina">Seguimiento de solicitudes, emisión de órdenes y recepción de insumos.</p>
         </div>
         <a class="btn btn-primary" sec:authorize="hasRole('ANALISTA_COMPRAS')" th:href="@{/compras/solicitudes/nueva}">
             <i class="bi bi-cart-plus me-1"></i>Nueva solicitud
@@ -19,7 +19,7 @@
         </th:block>
         <div class="tabla-responsive" th:unless="${#lists.isEmpty(solicitudes)}">
             <table class="tabla">
-                <thead><tr><th>Fecha</th><th>Insumo</th><th class="num">Cantidad</th><th>Proveedor</th><th>Solicitante</th><th>Estado</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Insumo</th><th class="num">Cantidad</th><th>Proveedor</th><th>Solicitante</th><th>Estado</th><th>Acciones</th></tr></thead>
                 <tbody>
                 <tr th:each="s : ${solicitudes}">
                     <td th:text="${s.fechaSolicitud}">Fecha</td>
@@ -27,7 +27,30 @@
                     <td class="num" th:text="${#numbers.formatDecimal(s.cantidad, 1, 'POINT', 2, 'COMMA')}">0</td>
                     <td th:text="${s.proveedorNombre}">Proveedor</td>
                     <td th:text="${s.solicitanteNombre}">Solicitante</td>
-                    <td><span class="badge-t b-activo" th:text="#{${'estado.' + s.estado}}">Solicitada</span></td>
+                    <td>
+                        <span class="badge-t b-activo" th:text="#{${'estado.' + s.estado}}">Solicitada</span>
+                        <small class="d-block text-muted" th:if="${s.fechaEmision != null}" th:text="${'Emitida: ' + s.fechaEmision}"></small>
+                        <small class="d-block text-muted" th:if="${s.fechaRecepcion != null}" th:text="${'Recibida: ' + s.fechaRecepcion}"></small>
+                    </td>
+                    <td class="text-nowrap">
+                        <form class="d-inline" method="post" sec:authorize="hasRole('ANALISTA_COMPRAS')"
+                              th:if="${s.estado == 'SOLICITADA'}"
+                              th:action="@{/compras/solicitudes/{id}/emitir(id=${s.id})}">
+                            <button class="btn btn-outline-success btn-sm" type="submit">Emitir</button>
+                        </form>
+                        <form class="d-inline" method="post" sec:authorize="hasRole('ANALISTA_COMPRAS')"
+                              th:if="${s.estado == 'SOLICITADA' or s.estado == 'EMITIDA'}"
+                              th:action="@{/compras/solicitudes/{id}/cancelar(id=${s.id})}"
+                              data-confirmar="¿Cancelar esta orden de compra?">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Cancelar</button>
+                        </form>
+                        <form class="d-inline" method="post" sec:authorize="hasRole('BODEGA')"
+                              th:if="${s.estado == 'EMITIDA'}"
+                              th:action="@{/compras/solicitudes/{id}/recibir(id=${s.id})}"
+                              data-confirmar="¿Registrar la recepción y aumentar el stock?">
+                            <button class="btn btn-primary btn-sm" type="submit">Recibir</button>
+                        </form>
+                    </td>
                 </tr>
                 </tbody>
             </table>

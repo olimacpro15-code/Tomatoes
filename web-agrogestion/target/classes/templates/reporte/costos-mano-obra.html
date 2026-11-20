@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Costo de mano de obra', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Costo de mano de obra</h1>
+            <p class="subtitulo-pagina">Jornadas aprobadas por Talento Humano en el periodo seleccionado.</p>
+        </div>
+        <div class="acciones no-imprimir"><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button></div>
+    </div>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>El cálculo usa la tarifa por hora vigente; no representa un costo histórico del periodo.
+    </div>
+
+    <form class="tarjeta tarjeta-cuerpo mb-3 no-imprimir" method="get" th:action="@{/reportes/costos-mano-obra}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" for="desde">Desde</label><input type="date" class="form-control" id="desde" name="desde" th:value="${desde}"></div>
+            <div class="col-md-4"><label class="form-label" for="hasta">Hasta</label><input type="date" class="form-control" id="hasta" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-4"><button class="btn btn-success w-100" type="submit"><i class="bi bi-funnel me-1"></i>Generar reporte</button></div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="kpi destacado"><span class="etiqueta">Costo total estimado</span><span class="valor" th:text="${'$ ' + #numbers.formatDecimal(costoTotal, 1, 'POINT', 2, 'COMMA')}">$ 0</span></div></div>
+        <div class="col-md-4"><div class="kpi"><span class="etiqueta">Horas aprobadas</span><span class="valor" th:text="${#numbers.formatDecimal(horasTotal, 1, 'POINT', 1, 'COMMA')}">0</span></div></div>
+        <div class="col-md-4"><div class="kpi"><span class="etiqueta">Empleados incluidos</span><span class="valor" th:text="${#lists.size(filas)}">0</span></div></div>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(filas)}"><div th:replace="~{fragments/componentes :: vacio('Sin jornadas aprobadas', 'No hay jornadas aprobadas en este periodo.')}"></div></th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(filas)}">
+            <table class="tabla">
+                <thead><tr><th>Empleado</th><th class="num">Jornadas aprobadas</th><th class="num">Horas</th><th class="num">Tarifa vigente / hora</th><th class="num">Costo estimado</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${filas}">
+                    <td class="fw-semibold" th:text="${f.empleado}">Empleado</td>
+                    <td class="num" th:text="${f.jornadas}">0</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(f.totalHoras, 1, 'POINT', 1, 'COMMA')}">0</td>
+                    <td class="num" th:text="${'$ ' + #numbers.formatDecimal(f.tarifaHoraVigente, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                    <td class="num fw-semibold" th:text="${'$ ' + #numbers.formatDecimal(f.costoTotal, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

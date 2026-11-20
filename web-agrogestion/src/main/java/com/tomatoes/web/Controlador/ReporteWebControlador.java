@@ -32,6 +32,8 @@ public class ReporteWebControlador {
         String desdeEfectivo = desde == null ? Datos.hace(90) : desde;
         List<Map<String, Object>> filas = api.lista(Ms.COSECHAS, "/api/reportes/produccion",
                 Datos.filtro("desde", desdeEfectivo, "hasta", hasta, "loteId", loteId));
+        List<Map<String, Object>> detalleCosechas = api.lista(Ms.COSECHAS, "/api/reportes/costos-cosecha",
+                Datos.filtro("desde", desdeEfectivo, "hasta", hasta, "loteId", loteId));
         List<Map<String, Object>> lotes = api.lista(Ms.COSECHAS, "/api/lotes");
         Map<String, Map<String, Object>> porId = Datos.porId(lotes);
         for (Map<String, Object> f : filas) {
@@ -41,6 +43,7 @@ public class ReporteWebControlador {
         }
         Datos.porcentajes(filas, "totalKg", "pct");
         model.addAttribute("filas", filas);
+        model.addAttribute("detalleCosechas", detalleCosechas);
         model.addAttribute("lotes", lotes);
         model.addAttribute("totalKg", Datos.suma(filas, "totalKg"));
         model.addAttribute("totalCosto", Datos.suma(filas, "costoInsumos"));

@@ -4,10 +4,12 @@ import com.tomatoes.web.Excepciones.ApiException;
 import com.tomatoes.web.Servicio.CatalogoService;
 import com.tomatoes.web.Servicio.ClienteApi;
 import com.tomatoes.web.Servicio.ClienteApi.Ms;
+import com.tomatoes.web.Seguridad.UsuarioSesion;
 import com.tomatoes.web.Util.Accion;
 import com.tomatoes.web.Util.Datos;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -61,7 +63,7 @@ public class CosechaWebControlador {
     }
 
     @GetMapping("/cosechas/{id}")
-    public String detalle(@PathVariable String id, Model model) {
+    public String detalle(@PathVariable String id, Model model, @AuthenticationPrincipal UsuarioSesion usuario) {
         Map<String, Object> cosecha = api.mapa(Ms.COSECHAS, "/api/cosechas/" + id);
         Map<String, Object> lote = api.mapa(Ms.COSECHAS, "/api/lotes/" + cosecha.get("loteId"));
         boolean editable = !"FINALIZADA".equals(cosecha.get("estado"));
@@ -69,7 +71,7 @@ public class CosechaWebControlador {
         Set<String> asignados = new HashSet<>(Datos.textos(cosecha.get("empleadosIds")));
         List<Map<String, Object>> disponibles = new ArrayList<>();
         List<Map<String, Object>> insumos = new ArrayList<>();
-        if (editable) {
+        if (editable && "SUPERVISOR".equals(usuario.rol())) {
             List<Map<String, Object>> activos = Datos.segura(() -> api.lista(Ms.EMPLEADOS, "/api/empleados", Datos.filtro("estado", "ACTIVO")), "empleados", avisos);
             activos.stream().filter(e -> !asignados.contains(String.valueOf(e.get("id")))).forEach(disponibles::add);
             insumos = Datos.segura(() -> api.lista(Ms.INSUMOS, "/api/insumos", Datos.filtro("estado", "ACTIVO")), "insumos", avisos);
@@ -77,6 +79,7 @@ public class CosechaWebControlador {
         model.addAttribute("cosecha", cosecha);
         model.addAttribute("lote", lote);
         model.addAttribute("editable", editable);
+        model.addAttribute("inspector", "INSPECTOR_CALIDAD".equals(usuario.rol()));
         model.addAttribute("disponibles", disponibles);
         model.addAttribute("insumos", insumos);
         model.addAttribute("nombresEmpleados", catalogo.nombresEmpleados());
@@ -91,6 +94,16 @@ public class CosechaWebControlador {
         Map<String, Object> cuerpo = Datos.cuerpo(p, "cantidadKg");
         return Accion.hacer(ra, "/cosechas/" + id,
                 () -> api.enviar(Ms.COSECHAS, HttpMethod.PUT, "/api/cosechas/" + id + "/estado", cuerpo), "Cosecha actualizada.");
+    }
+
+    @PostMapping("/cosechas/{id}/inspeccion")
+    @PreAuthorize("hasRole('INSPECTOR_CALIDAD')")
+    public String inspeccionar(@PathVariable String id, @RequestParam Map<String, String> parametros,
+                               RedirectAttributes ra) {
+        Map<String, Object> cuerpo = Datos.cuerpo(parametros);
+        return Accion.hacer(ra, "/cosechas/" + id,
+                () -> api.enviar(Ms.COSECHAS, HttpMethod.PUT, "/api/cosechas/" + id + "/inspeccion", cuerpo),
+                "Inspección de calidad registrada.");
     }
 
     @PostMapping("/cosechas/{id}/empleados")

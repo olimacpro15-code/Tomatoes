@@ -31,14 +31,14 @@ public class EmpleadoRestControlador {
 
     @Operation(summary = "Listar empleados", description = "Se puede filtrar por estado (ACTIVO o INACTIVO).")
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','SUPERVISOR','GERENTE')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','SUPERVISOR','GERENTE','RESPONSABLE_TALENTO_HUMANO')")
     public List<Empleado> listar(@RequestParam(required = false) Estado estado) {
         return servicio.listar(estado);
     }
 
     @Operation(summary = "Consultar un empleado por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','SUPERVISOR','GERENTE')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','SUPERVISOR','GERENTE','RESPONSABLE_TALENTO_HUMANO')")
     public Empleado obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }
@@ -72,7 +72,7 @@ public class EmpleadoRestControlador {
         return servicio.activar(id);
     }
 
-    @Operation(summary = "Asignar rol", description = "Cada usuario tiene un único rol: ADMINISTRADOR, GERENTE, SUPERVISOR, BODEGA u OPERARIO.")
+    @Operation(summary = "Asignar rol", description = "Cada usuario tiene un único rol: ADMINISTRADOR, GERENTE, SUPERVISOR, BODEGA, OPERARIO, ANALISTA_COMPRAS, RESPONSABLE_TALENTO_HUMANO, INSPECTOR_CALIDAD, CONTADOR o TECNICO_AGRONOMO.")
     @PutMapping("/{id}/rol")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Empleado cambiarRol(@PathVariable String id, @Valid @RequestBody CambioRolRequest request) {

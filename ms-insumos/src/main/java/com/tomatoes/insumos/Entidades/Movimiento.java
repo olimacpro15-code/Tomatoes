@@ -15,6 +15,7 @@ public class Movimiento {
     private double cantidad;
     private LocalDateTime fecha;
     private String cosechaId;
+    private String ordenCompraId;
     private String usuarioId;
     private String usuarioNombre;
     private String observacion;
@@ -33,6 +34,8 @@ public class Movimiento {
     public void setFecha(LocalDateTime fecha) { this.fecha = fecha; }
     public String getCosechaId() { return cosechaId; }
     public void setCosechaId(String cosechaId) { this.cosechaId = cosechaId; }
+    public String getOrdenCompraId() { return ordenCompraId; }
+    public void setOrdenCompraId(String ordenCompraId) { this.ordenCompraId = ordenCompraId; }
     public String getUsuarioId() { return usuarioId; }
     public void setUsuarioId(String usuarioId) { this.usuarioId = usuarioId; }
     public String getUsuarioNombre() { return usuarioNombre; }

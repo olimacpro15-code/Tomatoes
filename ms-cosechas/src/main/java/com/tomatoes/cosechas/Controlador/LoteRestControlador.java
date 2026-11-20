@@ -26,14 +26,14 @@ public class LoteRestControlador {
 
     @Operation(summary = "Listar lotes", description = "Filtro opcional por estado (ACTIVO o INACTIVO).")
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD')")
     public List<Lote> listar(@RequestParam(required = false) Estado estado) {
         return servicio.listar(estado);
     }
 
     @Operation(summary = "Consultar un lote por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD')")
     public Lote obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }

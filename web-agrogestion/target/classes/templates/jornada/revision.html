@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Aprobar jornadas', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Revisión de jornadas</h1>
+            <p class="subtitulo-pagina">Apruebe o rechace los registros pendientes de los operarios.</p>
+        </div>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(jornadas)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin jornadas', 'Todavía no hay jornadas para revisar.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(jornadas)}">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Empleado</th><th>Labor</th><th class="num">Horas</th><th>Estado</th><th>Observación / acción</th></tr></thead>
+                <tbody>
+                <tr th:each="j : ${jornadas}">
+                    <td th:text="${j.fecha}">Fecha</td>
+                    <td th:text="${empleados[j.empleadoId] ?: j.empleadoId}">Empleado</td>
+                    <td th:text="${j.labor}">Labor</td>
+                    <td class="num" th:text="${j.horas}">0</td>
+                    <td><span class="badge-t b-activo" th:text="${j.estadoRevision == null ? 'Pendiente' : j.estadoRevision}">Pendiente</span></td>
+                    <td>
+                        <form th:if="${j.estadoRevision == null or j.estadoRevision == 'PENDIENTE'}" method="post"
+                              th:action="@{/jornadas/{id}/revision(id=${j.id})}">
+                            <label class="visually-hidden" th:for="${'obs-' + j.id}">Observación de revisión</label>
+                            <input class="form-control form-control-sm mb-2" th:id="${'obs-' + j.id}" name="observacion"
+                                   maxlength="300" placeholder="Observación opcional">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-success btn-sm" type="submit" name="estado" value="APROBADA">Aprobar</button>
+                                <button class="btn btn-outline-danger btn-sm" type="submit" name="estado" value="RECHAZADA">Rechazar</button>
+                            </div>
+                        </form>
+                        <small class="text-muted" th:if="${j.estadoRevision != null and j.estadoRevision != 'PENDIENTE'}"
+                               th:text="${j.revisorNombre + ' · ' + j.fechaRevision}">Revisada</small>
+                        <small class="d-block" th:if="${j.observacionRevision != null}" th:text="${j.observacionRevision}"></small>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

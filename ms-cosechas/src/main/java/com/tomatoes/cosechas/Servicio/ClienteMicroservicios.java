@@ -6,6 +6,7 @@ import com.tomatoes.cosechas.Excepciones.NoAutorizadoException;
 import com.tomatoes.cosechas.Excepciones.ServicioNoDisponibleException;
 import com.tomatoes.cosechas.Seguridad.UsuarioAutenticado;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -33,13 +34,18 @@ public class ClienteMicroservicios {
     private final RestClient insumos;
     private final ObjectMapper mapper = new ObjectMapper();
 
+    @Autowired
     public ClienteMicroservicios(@Value("${servicios.empleados.url}") String urlEmpleados,
                                  @Value("${servicios.insumos.url}") String urlInsumos) {
-        this.empleados = construir(urlEmpleados);
-        this.insumos = construir(urlInsumos);
+        this(construir(urlEmpleados), construir(urlInsumos));
     }
 
-    private RestClient construir(String base) {
+    ClienteMicroservicios(RestClient empleados, RestClient insumos) {
+        this.empleados = empleados;
+        this.insumos = insumos;
+    }
+
+    private static RestClient construir(String base) {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(10_000);
         fabrica.setReadTimeout(60_000); // el plan gratuito de Render tarda en "despertar" un servicio

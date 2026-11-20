@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Registrar factura', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Registrar factura</h1>
+            <p class="subtitulo-pagina">Solo se pueden registrar facturas asociadas a órdenes recibidas.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/compras/facturas}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+    </div>
+
+    <form class="tarjeta tarjeta-cuerpo" method="post" th:action="@{/compras/facturas}">
+        <div class="mb-3">
+            <label class="form-label campo-requerido" for="ordenCompraId">Orden recibida</label>
+            <select class="form-select" id="ordenCompraId" name="ordenCompraId" required>
+                <option value="" disabled th:selected="${factura['ordenCompraId'] == null}">Seleccione una orden</option>
+                <option th:each="o : ${ordenes}" th:value="${o.id}"
+                        th:text="${o.insumoNombre + ' · ' + o.proveedorNombre + ' · ' + o.cantidad}"
+                        th:selected="${o.id == factura['ordenCompraId']}">Orden</option>
+            </select>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label campo-requerido" for="numeroFactura">Número de factura</label>
+                <input class="form-control" id="numeroFactura" name="numeroFactura" maxlength="80" required
+                       th:value="${factura['numeroFactura']}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label campo-requerido" for="fechaFactura">Fecha de factura</label>
+                <input type="date" class="form-control" id="fechaFactura" name="fechaFactura" required
+                       th:value="${factura['fechaFactura']}">
+            </div>
+        </div>
+        <div class="mt-3 mb-3">
+            <label class="form-label campo-requerido" for="monto">Monto</label>
+            <input type="number" class="form-control" id="monto" name="monto" min="0.01" step="0.01" required
+                   th:value="${factura['monto']}">
+        </div>
+        <button class="btn btn-primary" type="submit">Guardar factura</button>
+    </form>
+</section>
+</body>
+</html>

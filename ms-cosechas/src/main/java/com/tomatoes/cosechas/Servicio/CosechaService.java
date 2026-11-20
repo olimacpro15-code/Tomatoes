@@ -6,6 +6,7 @@ import com.tomatoes.cosechas.Excepciones.NegocioException;
 import com.tomatoes.cosechas.Excepciones.NoEncontradoException;
 import com.tomatoes.cosechas.Repositorio.CosechaRepository;
 import com.tomatoes.cosechas.Repositorio.LoteRepository;
+import com.tomatoes.cosechas.Seguridad.UsuarioAutenticado;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -56,9 +57,12 @@ public class CosechaService {
         return repo.save(c);
     }
 
-    /** RF-10 y RF-11: cambia el estado (solo hacia adelante) y registra producción y calidad. */
+    /** RF-10 y RF-11: cambia el estado y registra producción; la calidad se gestiona por inspección. */
     public Cosecha cambiarEstado(String id, EstadoCosechaRequest r) {
         Cosecha c = obtener(id);
+        if (r.calidad() != null) {
+            throw new NegocioException("La clasificación de calidad debe registrarla el Inspector de Calidad.");
+        }
         if (c.getEstado() == EstadoCosecha.FINALIZADA) {
             throw new NegocioException("La cosecha ya está finalizada y no admite cambios.");
         }
@@ -66,13 +70,12 @@ public class CosechaService {
             throw new NegocioException("No se puede retroceder el estado de la cosecha.");
         }
         if (r.cantidadKg() != null) c.setCantidadKg(r.cantidadKg());
-        if (r.calidad() != null) c.setCalidad(r.calidad());
         if (r.estado() == EstadoCosecha.FINALIZADA) {
             if (c.getCantidadKg() == null || c.getCantidadKg() <= 0) {
                 throw new NegocioException("Para finalizar la cosecha registre la cantidad cosechada (kg).");
             }
-            if (c.getCalidad() == null) {
-                throw new NegocioException("Para finalizar la cosecha seleccione la calidad obtenida.");
+            if (c.getEstadoInspeccion() != EstadoInspeccion.APROBADA || c.getCalidad() == null) {
+                throw new NegocioException("Para finalizar la cosecha requiere una inspección de calidad aprobada.");
             }
             c.setFechaFin(r.fechaFin() != null ? r.fechaFin() : (c.getFechaFin() != null ? c.getFechaFin() : LocalDate.now()));
         } else if (r.fechaFin() != null) {
@@ -80,6 +83,26 @@ public class CosechaService {
         }
         validarFechas(c.getFechaInicio(), c.getFechaFin());
         c.setEstado(r.estado());
+        return repo.save(c);
+    }
+
+    public Cosecha inspeccionar(String id, InspeccionCalidadRequest request, UsuarioAutenticado inspector) {
+        Cosecha c = modificable(id);
+        if (request.estado() != EstadoInspeccion.APROBADA && request.estado() != EstadoInspeccion.RECHAZADA) {
+            throw new NegocioException("La inspección debe aprobarse o rechazarse.");
+        }
+        if (request.calidad() == null) {
+            throw new NegocioException("Debe indicar la clasificación de calidad.");
+        }
+        if (c.getEstadoInspeccion() == EstadoInspeccion.APROBADA) {
+            throw new NegocioException("La calidad ya fue aprobada y no puede modificarse.");
+        }
+        c.setCalidad(request.calidad());
+        c.setEstadoInspeccion(request.estado());
+        c.setInspectorId(inspector.id());
+        c.setInspectorNombre(inspector.nombre());
+        c.setFechaInspeccion(LocalDate.now());
+        c.setObservacionCalidad(request.observacion());
         return repo.save(c);
     }
 
@@ -106,20 +129,40 @@ public class CosechaService {
     public Cosecha registrarInsumo(String id, ConsumoRequest r) {
         Cosecha c = modificable(id);
         Map<String, Object> insumo = clientes.insumo(r.insumoId());
-        clientes.consumirInsumo(r.insumoId(), r.cantidad(), id); // lanza error si no hay stock suficiente
-        double costo = insumo.get("costoUnitario") instanceof Number n ? n.doubleValue() : 0;
-        Optional<InsumoUsado> existente = c.getInsumosUsados().stream().filter(u -> u.getInsumoId().equals(r.insumoId())).findFirst();
-        if (existente.isPresent()) {
-            existente.get().setCantidad(existente.get().getCantidad() + r.cantidad());
-        } else {
-            InsumoUsado u = new InsumoUsado();
-            u.setInsumoId(r.insumoId());
-            u.setInsumoNombre(String.valueOf(insumo.get("nombre")));
-            u.setCantidad(r.cantidad());
-            u.setCostoUnitario(costo);
-            c.getInsumosUsados().add(u);
+        if (insumo == null || !(insumo.get("costoUnitario") instanceof Number costoUnitario)
+                || costoUnitario.doubleValue() < 0 || insumo.get("nombre") == null) {
+            throw new NegocioException("El servicio de insumos no devolvió un costo y nombre válidos.");
         }
+        clientes.consumirInsumo(r.insumoId(), r.cantidad(), id); // lanza error si no hay stock suficiente
+        InsumoUsado u = new InsumoUsado();
+        u.setInsumoId(r.insumoId());
+        u.setInsumoNombre(String.valueOf(insumo.get("nombre")));
+        u.setCantidad(r.cantidad());
+        u.setCostoUnitario(costoUnitario.doubleValue());
+        c.getInsumosUsados().add(u);
         return repo.save(c);
+    }
+
+    public List<ReporteCostoCosecha> reporteCostosPorCosecha(LocalDate desde, LocalDate hasta, String loteId) {
+        Map<String, Lote> catalogo = lotes.findAll().stream().collect(Collectors.toMap(Lote::getId, l -> l));
+        return repo.findAll().stream()
+                .filter(c -> loteId == null || loteId.isBlank() || loteId.equals(c.getLoteId()))
+                .filter(c -> {
+                    LocalDate fecha = c.getFechaFin() != null ? c.getFechaFin() : c.getFechaInicio();
+                    return fecha != null && (desde == null || !fecha.isBefore(desde))
+                            && (hasta == null || !fecha.isAfter(hasta));
+                })
+                .map(c -> {
+                    Lote lote = catalogo.get(c.getLoteId());
+                    double costo = c.getInsumosUsados().stream()
+                            .mapToDouble(u -> u.getCantidad() * u.getCostoUnitario()).sum();
+                    return new ReporteCostoCosecha(c.getId(), c.getLoteId(),
+                            lote != null ? lote.getNombre() : "Lote eliminado",
+                            c.getFechaInicio(), c.getFechaFin(), c.getCantidadKg(), costo);
+                })
+                .sorted(Comparator.comparing(ReporteCostoCosecha::fechaInicio,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .collect(Collectors.toList());
     }
 
     /** RF-17: producción total por lote; usa la fecha de fin (o la de inicio si aún no termina) para el rango. */

@@ -46,6 +46,28 @@ public class MovimientoService {
         return registrar(TipoMovimiento.ENTRADA, r, usuario);
     }
 
+    public Movimiento entradaOrden(SolicitudCompra orden, UsuarioAutenticado usuario) {
+        return movimientos.findFirstByOrdenCompraId(orden.getId()).orElseGet(() -> {
+            Insumo insumo = insumoActivo(orden.getInsumoId());
+            Insumo actualizado = mongo.findAndModify(Query.query(Criteria.where("id").is(insumo.getId())),
+                    new Update().inc("stockActual", orden.getCantidad()),
+                    FindAndModifyOptions.options().returnNew(true), Insumo.class);
+            if (actualizado == null) {
+                throw new NoEncontradoException("El insumo ya no existe; no se pudo recibir la orden.");
+            }
+            Movimiento movimiento = new Movimiento();
+            movimiento.setInsumoId(insumo.getId());
+            movimiento.setTipo(TipoMovimiento.ENTRADA);
+            movimiento.setCantidad(orden.getCantidad());
+            movimiento.setFecha(LocalDateTime.now());
+            movimiento.setOrdenCompraId(orden.getId());
+            movimiento.setUsuarioId(usuario.id());
+            movimiento.setUsuarioNombre(usuario.nombre());
+            movimiento.setObservacion("Recepción de orden de compra " + orden.getId());
+            return movimientos.save(movimiento);
+        });
+    }
+
     /** RF-09: valida existencias suficientes y descuenta del stock. */
     public Movimiento salida(MovimientoRequest r, UsuarioAutenticado usuario) {
         Insumo i = insumoActivo(r.insumoId());

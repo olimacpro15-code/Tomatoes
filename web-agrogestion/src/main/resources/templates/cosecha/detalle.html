@@ -30,6 +30,9 @@
                 <div class="dato-par"><span>Fin</span><span th:text="${cosecha.fechaFin ?: '-'}">fecha</span></div>
                 <div class="dato-par"><span>Cantidad cosechada</span><span th:text="${cosecha.cantidadKg != null} ? ${#numbers.formatDecimal(cosecha.cantidadKg, 1, 'POINT', 1, 'COMMA') + ' kg'} : 'Sin registrar'">-</span></div>
                 <div class="dato-par"><span>Calidad</span><span th:text="${cosecha.calidad != null} ? #{${'calidad.' + cosecha.calidad}} : 'Sin registrar'">-</span></div>
+                <div class="dato-par"><span>Inspección</span><span th:text="${cosecha.estadoInspeccion != null} ? #{${'estado.' + cosecha.estadoInspeccion}} : #{estado.PENDIENTE}">Pendiente</span></div>
+                <div class="dato-par" th:if="${cosecha.inspectorNombre != null}"><span>Inspector</span><span th:text="${cosecha.inspectorNombre}">Inspector</span></div>
+                <div class="dato-par" th:if="${cosecha.observacionCalidad != null}"><span>Observación</span><span th:text="${cosecha.observacionCalidad}">-</span></div>
                 <div class="dato-par"><span>Costo de insumos</span><span th:text="${'$ ' + #numbers.formatDecimal(costoTotal, 1, 'POINT', 0, 'COMMA')}">$ 0</span></div>
             </div>
 
@@ -50,23 +53,41 @@
                         <label class="form-label" for="cantidadKg">Cantidad (kg)</label>
                         <input type="number" class="form-control" id="cantidadKg" name="cantidadKg" min="0.1" step="0.1" th:value="${cosecha.cantidadKg}">
                     </div>
-                    <div class="col-6">
-                        <label class="form-label" for="calidad">Calidad</label>
-                        <select class="form-select" id="calidad" name="calidad">
-                            <option value="">Sin definir</option>
-                            <option value="PRIMERA" th:selected="${cosecha.calidad == 'PRIMERA'}">Primera</option>
-                            <option value="SEGUNDA" th:selected="${cosecha.calidad == 'SEGUNDA'}">Segunda</option>
-                            <option value="TERCERA" th:selected="${cosecha.calidad == 'TERCERA'}">Tercera</option>
-                        </select>
-                    </div>
                     <div class="col-12">
                         <label class="form-label" for="fechaFin">Fecha de fin</label>
                         <input type="date" class="form-control" id="fechaFin" name="fechaFin" th:value="${cosecha.fechaFin}">
                     </div>
                 </div>
+                <div class="form-text mt-2">La finalización requiere que el Inspector de Calidad apruebe la inspección.</div>
                 <button class="btn btn-primary mt-3 w-100" type="submit">Guardar cambios</button>
             </form>
             <div class="alert alert-success mt-3" th:unless="${editable}"><i class="bi bi-lock me-2"></i>Cosecha finalizada: ya no admite cambios.</div>
+
+            <form class="tarjeta tarjeta-cuerpo mt-3" method="post" th:action="@{/cosechas/{id}/inspeccion(id=${cosecha.id})}"
+                  th:if="${editable and inspector and cosecha.estadoInspeccion != 'APROBADA'}">
+                <h2 class="tarjeta-titulo"><i class="bi bi-clipboard-check"></i>Inspección de calidad</h2>
+                <div class="mb-3">
+                    <label class="form-label campo-requerido" for="calidad">Clasificación</label>
+                    <select class="form-select" id="calidad" name="calidad" required>
+                        <option value="PRIMERA" th:selected="${cosecha.calidad == 'PRIMERA'}">Primera</option>
+                        <option value="SEGUNDA" th:selected="${cosecha.calidad == 'SEGUNDA'}">Segunda</option>
+                        <option value="TERCERA" th:selected="${cosecha.calidad == 'TERCERA'}">Tercera</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label campo-requerido" for="estadoInspeccion">Decisión</label>
+                    <select class="form-select" id="estadoInspeccion" name="estado" required>
+                        <option value="APROBADA">Aprobar</option>
+                        <option value="RECHAZADA">Rechazar</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="observacionCalidad">Observación</label>
+                    <textarea class="form-control" id="observacionCalidad" name="observacion" rows="2" maxlength="500"
+                              th:text="${cosecha.observacionCalidad}"></textarea>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Guardar inspección</button>
+            </form>
         </div>
 
         <div class="col-lg-7">

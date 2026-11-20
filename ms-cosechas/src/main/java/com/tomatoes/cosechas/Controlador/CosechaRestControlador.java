@@ -28,7 +28,7 @@ public class CosechaRestControlador {
 
     @Operation(summary = "Listar cosechas", description = "Filtros opcionales: estado (PLANEADA, EN_CURSO, FINALIZADA) y loteId.")
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD')")
     public List<Cosecha> listar(@RequestParam(required = false) EstadoCosecha estado, @RequestParam(required = false) String loteId) {
         return servicio.listar(estado, loteId);
     }
@@ -42,7 +42,7 @@ public class CosechaRestControlador {
 
     @Operation(summary = "Consultar una cosecha por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD')")
     public Cosecha obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }
@@ -56,7 +56,7 @@ public class CosechaRestControlador {
     }
 
     @Operation(summary = "Cambiar estado y registrar producción",
-               description = "PLANEADA, EN_CURSO o FINALIZADA (solo hacia adelante). Para finalizar se exige cantidadKg y calidad (PRIMERA, SEGUNDA, TERCERA).")
+               description = "PLANEADA, EN_CURSO o FINALIZADA (solo hacia adelante). Para finalizar se exige cantidadKg e inspección de calidad aprobada.")
     @PutMapping("/{id}/estado")
     @PreAuthorize("hasRole('SUPERVISOR')")
     public Cosecha cambiarEstado(@PathVariable String id, @Valid @RequestBody EstadoCosechaRequest request) {
@@ -83,5 +83,13 @@ public class CosechaRestControlador {
     @PreAuthorize("hasRole('SUPERVISOR')")
     public Cosecha registrarInsumo(@PathVariable String id, @Valid @RequestBody ConsumoRequest request) {
         return servicio.registrarInsumo(id, request);
+    }
+
+    @Operation(summary = "Registrar inspección de calidad")
+    @PutMapping("/{id}/inspeccion")
+    @PreAuthorize("hasRole('INSPECTOR_CALIDAD')")
+    public Cosecha inspeccionar(@PathVariable String id, @Valid @RequestBody InspeccionCalidadRequest request,
+                                @AuthenticationPrincipal UsuarioAutenticado inspector) {
+        return servicio.inspeccionar(id, request, inspector);
     }
 }

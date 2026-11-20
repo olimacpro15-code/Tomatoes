@@ -51,6 +51,27 @@
             </table>
         </div>
     </div>
+
+    <div class="tarjeta mt-3">
+        <div class="tarjeta-cabecera"><h2 class="tarjeta-titulo mb-0">Costo de insumos por cosecha</h2></div>
+        <th:block th:if="${#lists.isEmpty(detalleCosechas)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin cosechas en el periodo', 'No hay registros para los filtros seleccionados.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(detalleCosechas)}">
+            <table class="tabla">
+                <thead><tr><th>Lote</th><th>Inicio</th><th>Fin</th><th class="num">Producción (kg)</th><th class="num">Costo de insumos</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${detalleCosechas}">
+                    <td class="fw-semibold" th:text="${c.lote}">Lote</td>
+                    <td th:text="${c.fechaInicio ?: '-'}">Inicio</td>
+                    <td th:text="${c.fechaFin ?: '-'}">Fin</td>
+                    <td class="num" th:text="${c.cantidadKg != null} ? ${#numbers.formatDecimal(c.cantidadKg, 1, 'POINT', 1, 'COMMA')} : '-'">-</td>
+                    <td class="num fw-semibold" th:text="${'$ ' + #numbers.formatDecimal(c.costoInsumos, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
 </body>
 </html>

@@ -48,10 +48,17 @@
             <div class="nav-grupo">Compras</div>
             <th:block th:replace="~{fragments/componentes :: item('/compras/solicitudes','cart-check','Solicitudes de compra')}"></th:block>
         </th:block>
+        <th:block sec:authorize="hasRole('CONTADOR')">
+            <div class="nav-grupo">Compras</div>
+            <th:block th:replace="~{fragments/componentes :: item('/compras/facturas','receipt','Facturas de proveedores')}"></th:block>
+        </th:block>
 
         <th:block sec:authorize="hasAnyRole('SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO')">
             <div class="nav-grupo">Personal</div>
             <th:block th:replace="~{fragments/componentes :: item('/empleados','people','Empleados')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('RESPONSABLE_TALENTO_HUMANO')">
+            <th:block th:replace="~{fragments/componentes :: item('/jornadas/revision','clipboard-check','Aprobar jornadas')}"></th:block>
         </th:block>
         <th:block sec:authorize="hasRole('CONTADOR')">
             <div class="nav-grupo">Personal</div>
@@ -67,6 +74,9 @@
         </th:block>
         <th:block sec:authorize="hasAnyRole('GERENTE','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO','CONTADOR')">
             <th:block th:replace="~{fragments/componentes :: item('/reportes/jornadas','hourglass-split','Horas por empleado')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('CONTADOR')">
+            <th:block th:replace="~{fragments/componentes :: item('/reportes/costos-mano-obra','cash-stack','Costo de mano de obra')}"></th:block>
         </th:block>
     </nav>
 
