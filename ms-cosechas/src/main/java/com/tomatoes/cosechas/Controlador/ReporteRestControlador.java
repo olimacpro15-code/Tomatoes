@@ -25,7 +25,7 @@ public class ReporteRestControlador {
 
     @Operation(summary = "Reporte de producción por lote", description = "Total de kg, número de cosechas y costo de insumos por lote. Filtros: desde, hasta y loteId.")
     @GetMapping("/produccion")
-    @PreAuthorize("hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','CONTADOR')")
+    @PreAuthorize("hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','CONTADOR','TECNICO_AGRONOMO')")
     public List<ReporteProduccion> produccion(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
                                               @RequestParam(required = false) String loteId) {
@@ -34,7 +34,7 @@ public class ReporteRestControlador {
 
     @Operation(summary = "Costo de insumos por cosecha", description = "Usa el costo unitario guardado al registrar cada consumo.")
     @GetMapping("/costos-cosecha")
-    @PreAuthorize("hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','CONTADOR')")
+    @PreAuthorize("hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','CONTADOR','TECNICO_AGRONOMO')")
     public List<ReporteCostoCosecha> costosPorCosecha(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,

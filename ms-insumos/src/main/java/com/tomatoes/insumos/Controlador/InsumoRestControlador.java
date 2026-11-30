@@ -28,14 +28,14 @@ public class InsumoRestControlador {
 
     @Operation(summary = "Listar insumos", description = "Filtro opcional por estado (ACTIVO o INACTIVO).")
     @GetMapping
-    @PreAuthorize("hasAnyRole('BODEGA','SUPERVISOR','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR')")
+    @PreAuthorize("hasAnyRole('BODEGA','SUPERVISOR','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR','TECNICO_AGRONOMO')")
     public List<Insumo> listar(@RequestParam(required = false) Estado estado) {
         return servicio.listar(estado);
     }
 
     @Operation(summary = "Insumos con stock bajo", description = "Activos cuyo stock actual es menor o igual al stock mínimo.")
     @GetMapping("/stock-bajo")
-    @PreAuthorize("hasAnyRole('BODEGA','SUPERVISOR','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR')")
+    @PreAuthorize("hasAnyRole('BODEGA','SUPERVISOR','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR','TECNICO_AGRONOMO')")
     public List<Insumo> stockBajo() {
         return servicio.stockBajo();
     }

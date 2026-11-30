@@ -77,7 +77,7 @@
             <th:block th:replace="~{fragments/componentes :: item('/desactivaciones','person-x','Solicitudes de desactivación')}"></th:block>
         </th:block>
 
-        <th:block sec:authorize="hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO','CONTADOR','TECNICO_AGRONOMO')">
+        <th:block sec:authorize="hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','CONTADOR','TECNICO_AGRONOMO')">
             <div class="nav-grupo">Reportes</div>
             <th:block th:replace="~{fragments/componentes :: item('/reportes/produccion','bar-chart','Producción por lote')}"></th:block>
         </th:block>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Solicitudes de desactivación', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Solicitudes de desactivación</h1>
+            <p class="subtitulo-pagina">Solo un Administrador distinto del solicitante puede resolver cada solicitud.</p>
+        </div>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(solicitudes)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin solicitudes pendientes', 'No hay desactivaciones por revisar.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(solicitudes)}">
+            <table class="tabla">
+                <thead><tr><th>Tipo</th><th>Elemento</th><th>Motivo</th><th>Solicitante</th><th>Fecha</th><th>Decisión</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${solicitudes}">
+                    <td th:text="${s.tipoEntidad}">Tipo</td>
+                    <td th:text="${s.entidadNombre}">Elemento</td>
+                    <td th:text="${s.motivo}">Motivo</td>
+                    <td th:text="${s.solicitanteNombre}">Solicitante</td>
+                    <td th:text="${s.fechaSolicitud}">Fecha</td>
+                    <td>
+                        <form class="d-flex flex-column gap-2" method="post"
+                              th:action="@{/desactivaciones/{tipo}/{id}/decision(tipo=${s.tipoEntidad},id=${s.id})}">
+                            <select class="form-select form-select-sm" name="estado" required aria-label="Decisión">
+                                <option value="APROBADA">Aprobar</option>
+                                <option value="RECHAZADA">Rechazar</option>
+                            </select>
+                            <input class="form-control form-control-sm" name="observacion" maxlength="500" placeholder="Observación opcional">
+                            <button class="btn btn-primary btn-sm" type="submit">Guardar decisión</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

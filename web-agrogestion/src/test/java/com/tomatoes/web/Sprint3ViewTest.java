@@ -59,6 +59,80 @@ class Sprint3ViewTest {
     }
 
     @Test
+    void muestraRecibirABodegaCuandoLaOrdenEstaEmitida() throws Exception {
+        autenticar("BODEGA");
+        when(api.lista(Ms.INSUMOS, "/api/compras/solicitudes")).thenReturn(List.of(Map.of(
+                "id", "o1", "fechaSolicitud", "2026-11-20", "insumoNombre", "Urea", "cantidad", 10.0,
+                "proveedorNombre", "Proveedor", "solicitanteNombre", "Analista", "estado", "EMITIDA")));
+
+        mvc.perform(get("/compras/solicitudes"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Recibir")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Emitir"))));
+    }
+
+    @Test
+    void explicaABodegaCuandoLaSolicitudAunNoSeEmite() throws Exception {
+        autenticar("BODEGA");
+        when(api.lista(Ms.INSUMOS, "/api/compras/solicitudes")).thenReturn(List.of(Map.of(
+                "id", "o1", "fechaSolicitud", "2026-11-20", "insumoNombre", "Urea", "cantidad", 10.0,
+                "proveedorNombre", "Proveedor", "solicitanteNombre", "Analista", "estado", "SOLICITADA")));
+
+        mvc.perform(get("/compras/solicitudes"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Pendiente de emisión por Compras")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Recibir"))));
+    }
+
+    @Test
+    void muestraLasVistasDeSoloLecturaAInspectorTecnicoYContador() throws Exception {
+        autenticar("INSPECTOR_CALIDAD");
+        mvc.perform(get("/lotes")).andExpect(status().isOk());
+
+        autenticar("TECNICO_AGRONOMO");
+        mvc.perform(get("/insumos")).andExpect(status().isOk());
+        mvc.perform(get("/reportes/produccion")).andExpect(status().isOk());
+
+        autenticar("CONTADOR");
+        mvc.perform(get("/movimientos")).andExpect(status().isOk());
+    }
+
+    @Test
+    void muestraEnInicioLosFlujosDeLosCincoRolesNuevos() throws Exception {
+        autenticar("ANALISTA_COMPRAS");
+        mvc.perform(get("/inicio").principal(SecurityContextHolder.getContext().getAuthentication()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Solicitudes de compra")));
+
+        autenticar("RESPONSABLE_TALENTO_HUMANO");
+        mvc.perform(get("/inicio").principal(SecurityContextHolder.getContext().getAuthentication()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Aprobar jornadas")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("href=\"/reportes/produccion\""))));
+
+        autenticar("INSPECTOR_CALIDAD");
+        mvc.perform(get("/inicio").principal(SecurityContextHolder.getContext().getAuthentication()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("inspecciones")));
+
+        autenticar("CONTADOR");
+        mvc.perform(get("/inicio").principal(SecurityContextHolder.getContext().getAuthentication()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Facturas de proveedores")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Tarifas por hora")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Costos por lote y periodo")));
+
+        autenticar("TECNICO_AGRONOMO");
+        mvc.perform(get("/inicio").principal(SecurityContextHolder.getContext().getAuthentication()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Visitas técnicas")));
+    }
+
+    @Test
     void ocultaProveedoresInactivosEnFormulariosDeInsumosYCompras() throws Exception {
         when(api.lista(Ms.INSUMOS, "/api/proveedores")).thenReturn(List.of(
                 Map.of("id", "p1", "nombre", "Proveedor activo", "estado", "ACTIVO"),
@@ -236,6 +310,7 @@ class Sprint3ViewTest {
         verificarPermisos("/reportes/costos-operativos", Set.of("ADMINISTRADOR", "GERENTE", "CONTADOR"), todos);
         verificarPermisosPost("/compras/cuentas-por-pagar/f1/pago", Set.of("CONTADOR"), todos,
                 Map.of("fechaPago", "2026-11-25", "metodoPago", "Transferencia", "referenciaPago", "TRX-52"));
+        verificarPermisosPost("/compras/solicitudes/o1/recibir", Set.of("BODEGA"), todos, Map.of());
         verificarPermisosPost("/visitas-tecnicas", Set.of("TECNICO_AGRONOMO"), todos,
                 Map.of("loteId", "l1", "fecha", "2026-11-25", "hallazgos", "Hallazgo",
                         "recomendaciones", "Recomendación"));

@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.*;
 
 @Controller
-@PreAuthorize("hasAnyRole('SUPERVISOR','ADMINISTRADOR','TECNICO_AGRONOMO')")
+@PreAuthorize("hasAnyRole('SUPERVISOR','ADMINISTRADOR','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')")
 public class LoteWebControlador {
 
     private static final String SUP = "hasRole('SUPERVISOR')";

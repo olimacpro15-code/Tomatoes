@@ -22,34 +22,36 @@
                 <thead><tr><th>Fecha</th><th>Insumo</th><th class="num">Cantidad</th><th>Proveedor</th><th>Solicitante</th><th>Estado</th><th>Acciones</th></tr></thead>
                 <tbody>
                 <tr th:each="s : ${solicitudes}">
-                    <td th:text="${s.fechaSolicitud}">Fecha</td>
-                    <td class="fw-semibold" th:text="${s.insumoNombre}">Insumo</td>
-                    <td class="num" th:text="${#numbers.formatDecimal(s.cantidad, 1, 'POINT', 2, 'COMMA')}">0</td>
-                    <td th:text="${s.proveedorNombre}">Proveedor</td>
-                    <td th:text="${s.solicitanteNombre}">Solicitante</td>
+                    <td th:text="${s['fechaSolicitud']}">Fecha</td>
+                    <td class="fw-semibold" th:text="${s['insumoNombre']}">Insumo</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(s['cantidad'], 1, 'POINT', 2, 'COMMA')}">0</td>
+                    <td th:text="${s['proveedorNombre']}">Proveedor</td>
+                    <td th:text="${s['solicitanteNombre']}">Solicitante</td>
                     <td>
-                        <span class="badge-t b-activo" th:text="#{${'estado.' + s.estado}}">Solicitada</span>
-                        <small class="d-block text-muted" th:if="${s.fechaEmision != null}" th:text="${'Emitida: ' + s.fechaEmision}"></small>
-                        <small class="d-block text-muted" th:if="${s.fechaRecepcion != null}" th:text="${'Recibida: ' + s.fechaRecepcion}"></small>
+                        <span class="badge-t b-activo" th:text="#{${'estado.' + s['estado']}}">Solicitada</span>
+                        <small class="d-block text-muted" th:if="${s['fechaEmision'] != null}" th:text="${'Emitida: ' + s['fechaEmision']}"></small>
+                        <small class="d-block text-muted" th:if="${s['fechaRecepcion'] != null}" th:text="${'Recibida: ' + s['fechaRecepcion']}"></small>
                     </td>
                     <td class="text-nowrap">
                         <form class="d-inline" method="post" sec:authorize="hasRole('ANALISTA_COMPRAS')"
-                              th:if="${s.estado == 'SOLICITADA'}"
-                              th:action="@{/compras/solicitudes/{id}/emitir(id=${s.id})}">
+                              th:if="${s['estado'] == 'SOLICITADA'}"
+                              th:action="@{/compras/solicitudes/{id}/emitir(id=${s['id']})}">
                             <button class="btn btn-outline-success btn-sm" type="submit">Emitir</button>
                         </form>
                         <form class="d-inline" method="post" sec:authorize="hasRole('ANALISTA_COMPRAS')"
-                              th:if="${s.estado == 'SOLICITADA' or s.estado == 'EMITIDA'}"
-                              th:action="@{/compras/solicitudes/{id}/cancelar(id=${s.id})}"
+                              th:if="${s['estado'] == 'SOLICITADA' or s['estado'] == 'EMITIDA'}"
+                              th:action="@{/compras/solicitudes/{id}/cancelar(id=${s['id']})}"
                               data-confirmar="¿Cancelar esta orden de compra?">
                             <button class="btn btn-outline-danger btn-sm" type="submit">Cancelar</button>
                         </form>
                         <form class="d-inline" method="post" sec:authorize="hasRole('BODEGA')"
-                              th:if="${s.estado == 'EMITIDA'}"
-                              th:action="@{/compras/solicitudes/{id}/recibir(id=${s.id})}"
+                              th:if="${s['estado'] == 'EMITIDA'}"
+                              th:action="@{/compras/solicitudes/{id}/recibir(id=${s['id']})}"
                               data-confirmar="¿Registrar la recepción y aumentar el stock?">
                             <button class="btn btn-primary btn-sm" type="submit">Recibir</button>
                         </form>
+                        <small class="text-muted" sec:authorize="hasRole('BODEGA')"
+                               th:if="${s['estado'] == 'SOLICITADA'}">Pendiente de emisión por Compras</small>
                     </td>
                 </tr>
                 </tbody>

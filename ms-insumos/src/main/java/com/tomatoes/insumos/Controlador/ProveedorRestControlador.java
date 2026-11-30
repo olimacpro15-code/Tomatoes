@@ -25,7 +25,7 @@ public class ProveedorRestControlador {
 
     @Operation(summary = "Listar proveedores")
     @GetMapping
-    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR')")
+    @PreAuthorize("hasAnyRole('BODEGA','SUPERVISOR','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR','TECNICO_AGRONOMO')")
     public List<Proveedor> listar() {
         return servicio.listar();
     }

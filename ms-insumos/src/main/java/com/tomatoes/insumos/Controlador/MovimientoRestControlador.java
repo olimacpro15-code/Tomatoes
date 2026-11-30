@@ -55,7 +55,7 @@ public class MovimientoRestControlador {
 
     @Operation(summary = "Historial de movimientos", description = "Filtros opcionales: insumoId, tipo (ENTRADA/SALIDA), desde y hasta (AAAA-MM-DD).")
     @GetMapping
-    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS')")
+    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR')")
     public List<Movimiento> historial(@RequestParam(required = false) String insumoId,
                                       @RequestParam(required = false) TipoMovimiento tipo,
                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,

@@ -26,7 +26,7 @@
         </th:block>
         <th:block sec:authorize="hasAnyRole('SUPERVISOR','ADMINISTRADOR','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')">
             <th:block th:replace="~{fragments/componentes :: modulo('/lotes','grid-3x3-gap','Lotes','Terrenos de cultivo con su área, ubicación y cultivo.')}"></th:block>
-            <th:block th:replace="~{fragments/componentes :: modulo('/cosechas','flower2','Cosechas','Ciclos de cosecha, producción, equipo asignado e insumos usados.')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: modulo('/cosechas','flower2','Cosechas','Ciclos de cosecha; el Inspector de Calidad puede registrar inspecciones.')}"></th:block>
         </th:block>
         <th:block sec:authorize="hasAnyRole('BODEGA','SUPERVISOR','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR','TECNICO_AGRONOMO')">
             <th:block th:replace="~{fragments/componentes :: modulo('/insumos','box-seam','Insumos','Inventario de semillas, fertilizantes, agroquímicos, herramientas y combustibles.')}"></th:block>
@@ -36,8 +36,27 @@
             <th:block th:replace="~{fragments/componentes :: modulo('/movimientos','arrow-left-right','Movimientos','Entradas, salidas e historial de inventario.')}"></th:block>
             <th:block th:replace="~{fragments/componentes :: modulo('/proveedores','truck','Proveedores','A quién se le compra cada insumo.')}"></th:block>
         </th:block>
+        <th:block sec:authorize="hasRole('ANALISTA_COMPRAS')">
+            <th:block th:replace="~{fragments/componentes :: modulo('/compras/solicitudes','cart-check','Solicitudes de compra','Solicite insumos con stock bajo y emita las órdenes de compra.')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('BODEGA')">
+            <th:block th:replace="~{fragments/componentes :: modulo('/compras/solicitudes','cart-check','Recepción de compras','Reciba las órdenes emitidas por Compras y actualice el inventario.')}"></th:block>
+        </th:block>
         <th:block sec:authorize="hasAnyRole('SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO')">
             <th:block th:replace="~{fragments/componentes :: modulo('/empleados','people','Empleados','Personal de la empresa y su información de contacto.')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('RESPONSABLE_TALENTO_HUMANO')">
+            <th:block th:replace="~{fragments/componentes :: modulo('/jornadas/revision','clipboard-check','Aprobar jornadas','Revise, apruebe o rechace las jornadas pendientes.')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('CONTADOR')">
+            <th:block th:replace="~{fragments/componentes :: modulo('/compras/facturas','receipt','Facturas de proveedores','Consulte facturas asociadas a órdenes recibidas.')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: modulo('/compras/cuentas-por-pagar','cash-coin','Cuentas por pagar','Consulte facturas pendientes y registre su pago total.')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: modulo('/tarifas-hora','cash-coin','Tarifas por hora','Defina la tarifa vigente de cada empleado.')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: modulo('/reportes/costos-mano-obra','cash-stack','Costo de mano de obra','Consulte el costo de jornadas aprobadas por periodo.')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: modulo('/reportes/costos-operativos','graph-up-arrow','Costos por lote y periodo','Consulte los costos de insumos y mano de obra por lote.')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasRole('TECNICO_AGRONOMO')">
+            <th:block th:replace="~{fragments/componentes :: modulo('/visitas-tecnicas','clipboard2-pulse','Visitas técnicas','Registre visitas realizadas, hallazgos y recomendaciones por lote.')}"></th:block>
         </th:block>
         <th:block sec:authorize="hasRole('ADMINISTRADOR')">
             <th:block th:replace="~{fragments/componentes :: modulo('/roles','shield-check','Roles y permisos','Defina qué puede hacer cada usuario en el sistema.')}"></th:block>
