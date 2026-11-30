@@ -2,6 +2,9 @@
 
 Tomatoes es una plataforma web para apoyar la gestión de una operación agrícola: inventario y compras, lotes y cosechas, jornadas del personal, inspección de calidad, visitas técnicas y costos. La aplicación organiza las funciones mediante diez roles y se compone de una interfaz web y microservicios REST.
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f256f96d-301b-4af8-beb8-ca541bdc1fae" />
+
+
 
 ## Funcionalidades
 
@@ -14,6 +17,9 @@ Tomatoes es una plataforma web para apoyar la gestión de una operación agríco
 - **Contabilidad:** tarifas vigentes por hora, facturas asociadas a órdenes recibidas, pagos completos y cuentas por pagar.
 - **Reportes:** producción, costos de insumos por cosecha, mano de obra aprobada y costos operativos por lote y periodo.
 - **Desactivaciones con aprobación:** empleados, insumos, proveedores y lotes se desactivan mediante una solicitud revisada por un Administrador diferente del solicitante.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c2139baa-6d98-454a-9173-d83b45b12bea" />
+
 
 ## Roles
 
@@ -31,6 +37,9 @@ Tomatoes es una plataforma web para apoyar la gestión de una operación agríco
 | **Técnico Agrónomo** | Consultar información de campo e inventario y registrar visitas técnicas realizadas. |
 
 Las operaciones están protegidas por rol. Por ejemplo, Compras emite una orden y Bodega la recibe; el Operario registra su jornada y Talento Humano la revisa; el Inspector aprueba la inspección antes de que el Supervisor finalice la cosecha.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3e7ad0ae-14eb-4fbc-b324-763603de2113" />
+
 
 ## Arquitectura y tecnologías
 
@@ -112,5 +121,5 @@ mvn test
 
 Las pruebas unitarias y web cubren servicios, vistas y permisos. La validación automatizada no reemplaza la UAT de negocio ni la prueba de integración en un entorno desplegado con MongoDB y los microservicios conectados.
 
-La plataforma esta diseñada y creada por... Juan Camilo Guerrero Diaz, Joel David León Escobar, Miguel Ángel Mendoza Mantilla
+La plataforma esta diseñada por: Juan Camilo Guerrero Diaz, Joel David León Escobar, Miguel Ángel Mendoza Mantilla
 
