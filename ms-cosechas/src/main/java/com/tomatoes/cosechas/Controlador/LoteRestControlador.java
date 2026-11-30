@@ -26,14 +26,14 @@ public class LoteRestControlador {
 
     @Operation(summary = "Listar lotes", description = "Filtro opcional por estado (ACTIVO o INACTIVO).")
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')")
     public List<Lote> listar(@RequestParam(required = false) Estado estado) {
         return servicio.listar(estado);
     }
 
     @Operation(summary = "Consultar un lote por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','OPERARIO','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')")
     public Lote obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }
@@ -51,13 +51,6 @@ public class LoteRestControlador {
     @PreAuthorize("hasRole('SUPERVISOR')")
     public Lote actualizar(@PathVariable String id, @Valid @RequestBody LoteRequest request) {
         return servicio.actualizar(id, request);
-    }
-
-    @Operation(summary = "Desactivar lote", description = "Borrado lógico. No se permite si tiene cosechas planeadas o en curso.")
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('SUPERVISOR')")
-    public Lote desactivar(@PathVariable String id) {
-        return servicio.desactivar(id);
     }
 
     @Operation(summary = "Reactivar lote")

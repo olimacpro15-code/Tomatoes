@@ -80,7 +80,8 @@ public class CompraWebControlador {
         model.addAttribute("solicitud", datos);
         model.addAttribute("insumoId", insumoId);
         model.addAttribute("insumos", insumos);
-        model.addAttribute("proveedores", api.lista(Ms.INSUMOS, "/api/proveedores"));
+        model.addAttribute("proveedores", api.lista(Ms.INSUMOS, "/api/proveedores").stream()
+                .filter(p -> !"INACTIVO".equals(p.get("estado"))).toList());
         Object proveedorSugerido = datos.get("proveedorId");
         if (proveedorSugerido == null && insumoId != null) {
             proveedorSugerido = insumos.stream()

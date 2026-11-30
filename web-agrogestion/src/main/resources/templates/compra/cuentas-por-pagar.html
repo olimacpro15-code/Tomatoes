@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Cuentas por pagar', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Cuentas por pagar</h1>
+            <p class="subtitulo-pagina">Facturas pendientes y registro de pagos completos.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/compras/facturas}"><i class="bi bi-receipt me-1"></i>Ver facturas</a>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="kpi"><span class="etiqueta">Facturas pendientes</span><span class="valor" th:text="${facturasPendientes}">0</span></div></div>
+        <div class="col-md-6"><div class="kpi destacado"><span class="etiqueta">Saldo por pagar</span><span class="valor" th:text="${'$ ' + #numbers.formatDecimal(totalPendiente, 1, 'POINT', 2, 'COMMA')}">$ 0</span></div></div>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(facturas)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin cuentas pendientes', 'Todas las facturas registradas están pagadas.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(facturas)}">
+            <table class="tabla">
+                <thead><tr><th>Factura</th><th>Proveedor</th><th>Fecha</th><th class="num">Monto</th><th sec:authorize="hasRole('CONTADOR')">Registrar pago completo</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${facturas}">
+                    <td class="fw-semibold" th:text="${f.numeroFactura}">Factura</td>
+                    <td th:text="${f.proveedorNombre}">Proveedor</td>
+                    <td th:text="${f.fechaFactura}">Fecha</td>
+                    <td class="num" th:text="${'$ ' + #numbers.formatDecimal(f.monto, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                    <td sec:authorize="hasRole('CONTADOR')">
+                        <form class="d-flex flex-wrap gap-2" th:action="@{/compras/cuentas-por-pagar/{id}/pago(id=${f.id})}" method="post">
+                            <input class="form-control form-control-sm" style="max-width: 150px" type="date" name="fechaPago" required aria-label="Fecha del pago">
+                            <input class="form-control form-control-sm" style="max-width: 150px" name="metodoPago" maxlength="60" placeholder="Método" required>
+                            <input class="form-control form-control-sm" style="max-width: 160px" name="referenciaPago" maxlength="100" placeholder="Referencia" required>
+                            <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2-circle me-1"></i>Pagar total</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

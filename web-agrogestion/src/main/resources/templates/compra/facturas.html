@@ -8,6 +8,9 @@
             <h1 class="titulo-pagina">Facturas de proveedores</h1>
             <p class="subtitulo-pagina">Registro contable de facturas asociadas a órdenes recibidas.</p>
         </div>
+        <a class="btn btn-outline-secondary" th:href="@{/compras/cuentas-por-pagar}">
+            <i class="bi bi-cash-coin me-1"></i>Cuentas por pagar
+        </a>
         <a class="btn btn-primary" th:href="@{/compras/facturas/nueva}">
             <i class="bi bi-receipt me-1"></i>Registrar factura
         </a>
@@ -19,15 +22,16 @@
         </th:block>
         <div class="tabla-responsive" th:unless="${#lists.isEmpty(facturas)}">
             <table class="tabla">
-                <thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th>Orden</th><th class="num">Monto</th><th>Registrada por</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th>Orden</th><th class="num">Monto</th><th>Estado</th><th>Registrada por</th></tr></thead>
                 <tbody>
                 <tr th:each="f : ${facturas}">
-                    <td th:text="${f.fechaFactura}">Fecha</td>
-                    <td class="fw-semibold" th:text="${f.numeroFactura}">Factura</td>
-                    <td th:text="${f.proveedorNombre}">Proveedor</td>
-                    <td th:text="${f.ordenCompraId}">Orden</td>
-                    <td class="num" th:text="${'$ ' + #numbers.formatDecimal(f.monto, 1, 'POINT', 2, 'COMMA')}">$ 0</td>
-                    <td th:text="${f.contadorNombre}">Contador</td>
+                    <td th:text="${f['fechaFactura']}">Fecha</td>
+                    <td class="fw-semibold" th:text="${f['numeroFactura']}">Factura</td>
+                    <td th:text="${f['proveedorNombre']}">Proveedor</td>
+                    <td th:text="${f['ordenCompraId']}">Orden</td>
+                    <td class="num" th:text="${'$ ' + #numbers.formatDecimal(f['monto'], 1, 'POINT', 2, 'COMMA')}">$ 0</td>
+                    <td><span th:replace="~{fragments/componentes :: estado(${f['estado'] ?: 'PENDIENTE'})}"></span></td>
+                    <td th:text="${f['contadorNombre']}">Contador</td>
                 </tr>
                 </tbody>
             </table>

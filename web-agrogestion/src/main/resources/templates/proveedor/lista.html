@@ -16,17 +16,22 @@
         <th:block th:if="${#lists.isEmpty(proveedores)}"><div th:replace="~{fragments/componentes :: vacio('Sin proveedores', 'Registre los proveedores para asociarlos a los insumos.')}"></div></th:block>
         <div class="tabla-responsive" th:unless="${#lists.isEmpty(proveedores)}">
             <table class="tabla">
-                <thead><tr><th>Proveedor</th><th>NIT</th><th>Teléfono</th><th>Correo</th><th sec:authorize="hasRole('BODEGA')"></th></tr></thead>
+                <thead><tr><th>Proveedor</th><th>NIT</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th sec:authorize="hasRole('BODEGA')"></th></tr></thead>
                 <tbody>
                 <tr th:each="p : ${proveedores}">
                     <td class="fw-semibold" th:text="${p.nombre}">Proveedor</td>
                     <td th:text="${p.nit}">NIT</td>
                     <td th:text="${p.telefono ?: '-'}">-</td>
                     <td th:text="${p.correo ?: '-'}">-</td>
+                    <td><span th:replace="~{fragments/componentes :: estado(${p.estado ?: 'ACTIVO'})}"></span></td>
                     <td class="celda-acciones" sec:authorize="hasRole('BODEGA')">
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:href="@{/proveedores/{id}/editar(id=${p.id})}" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
-                        <form th:action="@{/proveedores/{id}/eliminar(id=${p.id})}" method="post" data-confirmar="¿Eliminar este proveedor? No se puede si tiene insumos asociados.">
-                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Eliminar" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+                        <form th:if="${p.estado == null or p.estado == 'ACTIVO'}" th:action="@{/proveedores/{id}/desactivar(id=${p.id})}" method="post" class="d-flex gap-1" data-confirmar="¿Enviar esta solicitud a un Administrador? No se puede aprobar si tiene insumos asociados.">
+                            <input class="form-control form-control-sm" name="motivo" maxlength="500" placeholder="Motivo" required aria-label="Motivo de desactivación">
+                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Solicitar desactivación" aria-label="Solicitar desactivación"><i class="bi bi-slash-circle"></i></button>
+                        </form>
+                        <form th:if="${p.estado == 'INACTIVO'}" th:action="@{/proveedores/{id}/activar(id=${p.id})}" method="post">
+                            <button class="btn btn-outline-secondary btn-sm btn-icono" title="Reactivar" aria-label="Reactivar"><i class="bi bi-arrow-counterclockwise"></i></button>
                         </form>
                     </td>
                 </tr>

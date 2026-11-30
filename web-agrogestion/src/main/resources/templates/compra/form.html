@@ -19,9 +19,9 @@
                 <label class="form-label campo-requerido" for="insumoId">Insumo con stock bajo</label>
                 <select class="form-select" id="insumoId" name="insumoId" required>
                     <option value="" disabled th:selected="${insumoId == null}">Seleccione un insumo</option>
-                    <option th:each="i : ${insumos}" th:value="${i.id}"
-                            th:text="${i.nombre + ' (' + i.stockActual + ' / mínimo ' + i.stockMinimo + ')'}"
-                            th:selected="${i.id == insumoId}">Insumo</option>
+                    <option th:each="i : ${insumos}" th:value="${i['id']}"
+                            th:text="${i['nombre'] + ' (' + i['stockActual'] + ' / mínimo ' + i['stockMinimo'] + ')'}"
+                            th:selected="${i['id'] == insumoId}">Insumo</option>
                 </select>
                 <div class="form-text" th:if="${#lists.isEmpty(insumos)}">No hay insumos con stock bajo para solicitar.</div>
             </div>
@@ -29,8 +29,8 @@
                 <label class="form-label campo-requerido" for="proveedorId">Proveedor sugerido</label>
                 <select class="form-select" id="proveedorId" name="proveedorId" required>
                     <option value="" disabled th:selected="${solicitud['proveedorId'] == null and proveedorSugerido == null}">Seleccione un proveedor</option>
-                    <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}"
-                            th:selected="${p.id == (solicitud['proveedorId'] != null ? solicitud['proveedorId'] : proveedorSugerido)}">Proveedor</option>
+                    <option th:each="p : ${proveedores}" th:value="${p['id']}" th:text="${p['nombre']}"
+                            th:selected="${p['id'] == (solicitud['proveedorId'] != null ? solicitud['proveedorId'] : proveedorSugerido)}">Proveedor</option>
                 </select>
             </div>
             <div class="col-md-4">

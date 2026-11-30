@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +25,7 @@ public class ProveedorRestControlador {
 
     @Operation(summary = "Listar proveedores")
     @GetMapping
-    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS')")
+    @PreAuthorize("hasAnyRole('BODEGA','GERENTE','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR')")
     public List<Proveedor> listar() {
         return servicio.listar();
     }
@@ -53,11 +52,10 @@ public class ProveedorRestControlador {
         return servicio.actualizar(id, request);
     }
 
-    @Operation(summary = "Eliminar proveedor", description = "No se puede eliminar si tiene insumos asociados.")
-    @DeleteMapping("/{id}")
+    @Operation(summary = "Reactivar proveedor")
+    @PutMapping("/{id}/activar")
     @PreAuthorize("hasRole('BODEGA')")
-    public ResponseEntity<Void> eliminar(@PathVariable String id) {
-        servicio.eliminar(id);
-        return ResponseEntity.noContent().build();
+    public Proveedor activar(@PathVariable String id) {
+        return servicio.activar(id);
     }
 }

@@ -58,13 +58,6 @@ public class EmpleadoRestControlador {
         return servicio.actualizar(id, request);
     }
 
-    @Operation(summary = "Desactivar empleado", description = "Borrado lógico: el empleado pasa a INACTIVO y ya no puede iniciar sesión.")
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public Empleado desactivar(@PathVariable String id, @AuthenticationPrincipal UsuarioAutenticado usuario) {
-        return servicio.desactivar(id, usuario.id());
-    }
-
     @Operation(summary = "Reactivar empleado")
     @PutMapping("/{id}/activar")
     @PreAuthorize("hasRole('ADMINISTRADOR')")

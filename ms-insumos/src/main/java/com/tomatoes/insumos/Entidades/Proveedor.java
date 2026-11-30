@@ -13,6 +13,7 @@ public class Proveedor {
     private String nit;
     private String telefono;
     private String correo;
+    private Estado estado = Estado.ACTIVO;
 
     public Proveedor() {}
 
@@ -26,4 +27,6 @@ public class Proveedor {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
+    public Estado getEstado() { return estado; }
+    public void setEstado(Estado estado) { this.estado = estado; }
 }

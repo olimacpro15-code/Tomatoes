@@ -36,6 +36,13 @@
                 <span class="valor" th:text="${#numbers.formatDecimal(totalKg, 1, 'POINT', 0, 'COMMA')}">0</span>
             </div>
         </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi alerta">
+                <span class="etiqueta"><i class="bi bi-cash-coin"></i>Cuentas por pagar</span>
+                <span class="valor" th:text="${'$ ' + #numbers.formatDecimal(totalCuentasPorPagar, 1, 'POINT', 2, 'COMMA')}">$ 0</span>
+                <small class="text-muted" th:text="${facturasPendientes + ' facturas pendientes'}">0 facturas pendientes</small>
+            </div>
+        </div>
     </div>
 
     <div class="row g-3">

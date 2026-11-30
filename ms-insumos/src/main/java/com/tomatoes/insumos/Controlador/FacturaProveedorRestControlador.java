@@ -1,6 +1,7 @@
 package com.tomatoes.insumos.Controlador;
 
 import com.tomatoes.insumos.Dto.FacturaProveedorRequest;
+import com.tomatoes.insumos.Dto.PagoFacturaRequest;
 import com.tomatoes.insumos.Entidades.FacturaProveedor;
 import com.tomatoes.insumos.Seguridad.UsuarioAutenticado;
 import com.tomatoes.insumos.Servicio.FacturaProveedorService;
@@ -38,5 +39,12 @@ public class FacturaProveedorRestControlador {
     public FacturaProveedor crear(@Valid @RequestBody FacturaProveedorRequest request,
                                   @AuthenticationPrincipal UsuarioAutenticado contador) {
         return servicio.crear(request, contador);
+    }
+
+    @Operation(summary = "Registrar el pago completo de una factura pendiente")
+    @PutMapping("/{id}/pago")
+    public FacturaProveedor registrarPago(@PathVariable String id, @Valid @RequestBody PagoFacturaRequest request,
+                                          @AuthenticationPrincipal UsuarioAutenticado contador) {
+        return servicio.registrarPago(id, request, contador);
     }
 }

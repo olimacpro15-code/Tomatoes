@@ -28,7 +28,7 @@ public class CosechaRestControlador {
 
     @Operation(summary = "Listar cosechas", description = "Filtros opcionales: estado (PLANEADA, EN_CURSO, FINALIZADA) y loteId.")
     @GetMapping
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')")
     public List<Cosecha> listar(@RequestParam(required = false) EstadoCosecha estado, @RequestParam(required = false) String loteId) {
         return servicio.listar(estado, loteId);
     }
@@ -42,7 +42,7 @@ public class CosechaRestControlador {
 
     @Operation(summary = "Consultar una cosecha por id")
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR','GERENTE','ADMINISTRADOR','INSPECTOR_CALIDAD','TECNICO_AGRONOMO')")
     public Cosecha obtener(@PathVariable String id) {
         return servicio.obtener(id);
     }

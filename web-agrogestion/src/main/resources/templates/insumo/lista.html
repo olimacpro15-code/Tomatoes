@@ -52,8 +52,9 @@
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:if="${i.estado == 'ACTIVO'}" th:href="@{/movimientos/entrada(insumoId=${i.id})}" title="Registrar entrada" aria-label="Registrar entrada"><i class="bi bi-box-arrow-in-down"></i></a>
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:if="${i.estado == 'ACTIVO'}" th:href="@{/movimientos/salida(insumoId=${i.id})}" title="Registrar salida" aria-label="Registrar salida"><i class="bi bi-box-arrow-up"></i></a>
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:href="@{/insumos/{id}/editar(id=${i.id})}" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
-                        <form th:if="${i.estado == 'ACTIVO'}" th:action="@{/insumos/{id}/desactivar(id=${i.id})}" method="post" data-confirmar="¿Desactivar este insumo? Se conserva su historial de movimientos.">
-                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Desactivar" aria-label="Desactivar"><i class="bi bi-slash-circle"></i></button>
+                        <form th:if="${i.estado == 'ACTIVO'}" th:action="@{/insumos/{id}/desactivar(id=${i.id})}" method="post" class="d-flex gap-1" data-confirmar="¿Enviar esta solicitud de desactivación a un Administrador? Se conserva el historial de movimientos.">
+                            <input class="form-control form-control-sm" name="motivo" maxlength="500" placeholder="Motivo" required aria-label="Motivo de desactivación">
+                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Solicitar desactivación" aria-label="Solicitar desactivación"><i class="bi bi-slash-circle"></i></button>
                         </form>
                         <form th:unless="${i.estado == 'ACTIVO'}" th:action="@{/insumos/{id}/activar(id=${i.id})}" method="post">
                             <button class="btn btn-outline-secondary btn-sm btn-icono" title="Reactivar" aria-label="Reactivar"><i class="bi bi-arrow-counterclockwise"></i></button>

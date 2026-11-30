@@ -78,3 +78,66 @@
 | `web-agrogestion` | 6 | Pasaron; renderizado de vistas Sprint 3 |
 
 La integración de consumo REST se verificó con un servidor HTTP simulado (éxito, stock insuficiente y servicio no disponible). No se ejecutó una prueba contra una base MongoDB real.
+
+## Delta de integración, regresión y release — 29 de noviembre de 2026
+
+### T009 — Registrar pagos completos y cuentas por pagar
+- **Estado:** Completada
+- **Requisitos:** REQ-S3-09, REQ-S3-13
+- **Dependencia:** T003
+- **Criterio:** Contador puede registrar una sola vez el pago total; CxP suma únicamente facturas pendientes y el panel muestra el saldo.
+
+### T010 — Registrar visitas técnicas realizadas
+- **Estado:** Completada
+- **Requisitos:** REQ-S3-10
+- **Dependencia:** T001
+- **Criterio:** Técnico Agrónomo registra visita por lote, con cosecha opcional validada contra el lote, fecha, hallazgos y recomendaciones.
+
+### T011 — Solicitar y aprobar desactivaciones
+- **Estado:** Completada
+- **Requisitos:** REQ-S3-11
+- **Dependencia:** T001
+- **Criterio:** empleados, insumos, proveedores y lotes requieren solicitud; un Administrador distinto decide y quedan auditoría y restricciones previas.
+
+### T012 — Consolidar costos por lote y periodo
+- **Estado:** Completada
+- **Requisitos:** REQ-S3-12
+- **Dependencias:** T004, T006
+- **Criterio:** se combinan insumos y mano de obra aprobada con fechas inclusivas; jornadas sin cosecha asociada se presentan separadamente.
+
+### T013 — Verificar permisos de los diez roles
+- **Estado:** Completada
+- **Requisitos:** REQ-S3-14
+- **Dependencias:** T009, T010, T011, T012
+- **Criterio:** pruebas focalizadas validan accesos permitidos y denegados de las funciones nuevas, junto con regresión de módulos.
+
+### T014 — Preparar UAT y recomendar release
+- **Estado:** Completada; ejecución de UAT de negocio pendiente de validación del usuario
+- **Requisitos:** REQ-S3-15
+- **Dependencia:** T013
+- **Entregables:** checklist de UAT por rol y registro de recomendación técnica.
+- **Criterio:** evidencia automatizada adjunta; UAT de negocio se mantiene pendiente hasta la validación del usuario, sin Go automático.
+
+## Mapeo adicional de requisitos
+
+| Requisito | Tareas |
+|---|---|
+| REQ-S3-09 — Pagos completos | T009 |
+| REQ-S3-10 — Visitas técnicas | T010 |
+| REQ-S3-11 — Desactivaciones pendientes | T011 |
+| REQ-S3-12 — Costos consolidados | T012 |
+| REQ-S3-13 — Panel y cuentas por pagar | T009 |
+| REQ-S3-14 — Diez roles y regresión | T013 |
+| REQ-S3-15 — UAT y release | T014 |
+
+### Evidencia de validación del alcance ampliado
+
+| Módulo | Pruebas ejecutadas | Resultado |
+|---|---:|---|
+| `ms-empleados` | 14 | Pasaron |
+| `ms-insumos` | 27 | Pasaron |
+| `ms-cosechas` | 22 | Pasaron |
+| `web-agrogestion` | 12 | Pasaron, incluyendo vistas y matriz de permisos |
+| **Total** | **75** | **Pasaron** |
+
+El checklist de UAT y la recomendación técnica están en `uat-checklist.md` y `release-readiness.md`. La UAT de negocio sigue pendiente; no se ha probado la integración contra MongoDB ni contra los microservicios desplegados. La recomendación registrada es mantener el release en espera hasta completar esas validaciones.

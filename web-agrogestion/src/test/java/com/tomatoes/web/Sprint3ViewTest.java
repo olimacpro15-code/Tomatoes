@@ -19,10 +19,13 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.math.BigDecimal;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -53,6 +56,27 @@ class Sprint3ViewTest {
         mvc.perform(get("/compras/facturas"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("FAC-42")));
+    }
+
+    @Test
+    void ocultaProveedoresInactivosEnFormulariosDeInsumosYCompras() throws Exception {
+        when(api.lista(Ms.INSUMOS, "/api/proveedores")).thenReturn(List.of(
+                Map.of("id", "p1", "nombre", "Proveedor activo", "estado", "ACTIVO"),
+                Map.of("id", "p2", "nombre", "Proveedor inactivo", "estado", "INACTIVO")));
+
+        autenticar("BODEGA");
+        mvc.perform(get("/insumos/nuevo"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Proveedor activo")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Proveedor inactivo"))));
+
+        autenticar("ANALISTA_COMPRAS");
+        mvc.perform(get("/compras/solicitudes/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Proveedor activo")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Proveedor inactivo"))));
     }
 
     @Test
@@ -139,6 +163,116 @@ class Sprint3ViewTest {
         mvc.perform(get("/reportes/produccion"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("125")));
+    }
+
+    @Test
+    void renderizaCuentasPorPagarConFacturaPendiente() throws Exception {
+        autenticar("CONTADOR");
+        when(api.lista(Ms.INSUMOS, "/api/compras/cuentas-por-pagar")).thenReturn(List.of(Map.of(
+                "id", "f1", "numeroFactura", "FAC-51", "proveedorNombre", "Proveedor",
+                "fechaFactura", "2026-11-25", "monto", new BigDecimal("45000"))));
+        when(api.mapa(Ms.INSUMOS, "/api/compras/cuentas-por-pagar/resumen")).thenReturn(Map.of(
+                "facturasPendientes", 1, "totalPendiente", new BigDecimal("45000")));
+
+        mvc.perform(get("/compras/cuentas-por-pagar"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("FAC-51")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Pagar total")));
+    }
+
+    @Test
+    void renderizaVisitasTecnicas() throws Exception {
+        autenticar("TECNICO_AGRONOMO");
+        when(api.lista(Ms.COSECHAS, "/api/visitas-tecnicas")).thenReturn(List.of(Map.of(
+                "fecha", "2026-11-25", "loteNombre", "Norte", "tecnicoNombre", "Santiago",
+                "hallazgos", "Plaga", "recomendaciones", "Control biológico")));
+
+        mvc.perform(get("/visitas-tecnicas"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Control biológico")));
+    }
+
+    @Test
+    void renderizaSolicitudesPendientesDeDesactivacion() throws Exception {
+        autenticar("ADMINISTRADOR");
+        when(api.lista(eq(Ms.EMPLEADOS), eq("/api/desactivaciones"), anyMap())).thenReturn(List.of(Map.of(
+                "id", "s1", "tipoEntidad", "EMPLEADO", "entidadNombre", "Ana Rojas",
+                "motivo", "Fin de contrato", "solicitanteNombre", "Admin 1", "fechaSolicitud", "2026-11-25")));
+
+        mvc.perform(get("/desactivaciones"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Fin de contrato")));
+    }
+
+    @Test
+    void consolidaInsumosYManoDeObraYSeparaJornadasSinCosecha() throws Exception {
+        autenticar("CONTADOR");
+        when(api.lista(Ms.COSECHAS, "/api/reportes/costos-cosecha")).thenReturn(List.of(
+                Map.of("cosechaId", "c1", "loteId", "l1", "lote", "Norte"),
+                Map.of("cosechaId", "c2", "loteId", "l2", "lote", "Sur")));
+        when(api.lista(eq(Ms.COSECHAS), eq("/api/reportes/costos-cosecha"), anyMap())).thenReturn(List.of(
+                Map.of("cosechaId", "c1", "loteId", "l1", "lote", "Norte", "costoInsumos", 125.0)));
+        when(api.lista(eq(Ms.EMPLEADOS), eq("/api/jornadas/reporte-costos-cosecha"), anyMap())).thenReturn(List.of(
+                Map.of("cosechaId", "c1", "costoTotal", new BigDecimal("50000.00"), "totalHoras", 4, "jornadas", 1),
+                Map.of("costoTotal", new BigDecimal("25000.00"), "totalHoras", 2, "jornadas", 1)));
+
+        mvc.perform(get("/reportes/costos-operativos"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("50.125")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("25.000")));
+    }
+
+    @Test
+    void aplicaMatrizDePermisosAFlujosNuevosParaLosDiezRoles() throws Exception {
+        Set<String> todos = Set.of("ADMINISTRADOR", "GERENTE", "SUPERVISOR", "BODEGA", "OPERARIO",
+                "ANALISTA_COMPRAS", "RESPONSABLE_TALENTO_HUMANO", "INSPECTOR_CALIDAD", "CONTADOR", "TECNICO_AGRONOMO");
+        when(api.mapa(Ms.INSUMOS, "/api/compras/cuentas-por-pagar/resumen")).thenReturn(Map.of(
+                "facturasPendientes", 0, "totalPendiente", BigDecimal.ZERO));
+
+        verificarPermisos("/compras/cuentas-por-pagar", Set.of("ADMINISTRADOR", "GERENTE", "CONTADOR"), todos);
+        verificarPermisos("/visitas-tecnicas", Set.of("ADMINISTRADOR", "GERENTE", "SUPERVISOR", "TECNICO_AGRONOMO"), todos);
+        verificarPermisos("/visitas-tecnicas/nueva", Set.of("TECNICO_AGRONOMO"), todos);
+        verificarPermisos("/desactivaciones", Set.of("ADMINISTRADOR"), todos);
+        verificarPermisos("/reportes/costos-operativos", Set.of("ADMINISTRADOR", "GERENTE", "CONTADOR"), todos);
+        verificarPermisosPost("/compras/cuentas-por-pagar/f1/pago", Set.of("CONTADOR"), todos,
+                Map.of("fechaPago", "2026-11-25", "metodoPago", "Transferencia", "referenciaPago", "TRX-52"));
+        verificarPermisosPost("/visitas-tecnicas", Set.of("TECNICO_AGRONOMO"), todos,
+                Map.of("loteId", "l1", "fecha", "2026-11-25", "hallazgos", "Hallazgo",
+                        "recomendaciones", "Recomendación"));
+        verificarPermisosPost("/empleados/e1/desactivar", Set.of("ADMINISTRADOR"), todos, Map.of("motivo", "Cierre"));
+        verificarPermisosPost("/insumos/i1/desactivar", Set.of("BODEGA"), todos, Map.of("motivo", "Cierre"));
+        verificarPermisosPost("/lotes/l1/desactivar", Set.of("SUPERVISOR"), todos, Map.of("motivo", "Cierre"));
+        verificarPermisosPost("/desactivaciones/EMPLEADO/s1/decision", Set.of("ADMINISTRADOR"), todos,
+                Map.of("estado", "RECHAZADA"));
+    }
+
+    private void verificarPermisos(String ruta, Set<String> permitidos, Set<String> roles) throws Exception {
+        for (String rol : roles) {
+            autenticar(rol);
+            if (permitidos.contains(rol)) {
+                mvc.perform(get(ruta)).andExpect(status().isOk());
+            } else {
+                assertThrows(Exception.class, () -> mvc.perform(get(ruta)));
+            }
+        }
+    }
+
+    private void verificarPermisosPost(String ruta, Set<String> permitidos, Set<String> roles,
+                                       Map<String, String> parametros) throws Exception {
+        for (String rol : roles) {
+            autenticar(rol);
+            if (permitidos.contains(rol)) {
+                var solicitud = post(ruta);
+                parametros.forEach(solicitud::param);
+                mvc.perform(solicitud).andExpect(status().is3xxRedirection());
+            } else {
+                assertThrows(Exception.class, () -> {
+                    var solicitud = post(ruta);
+                    parametros.forEach(solicitud::param);
+                    mvc.perform(solicitud);
+                });
+            }
+        }
     }
 
     private void autenticar(String rol) {

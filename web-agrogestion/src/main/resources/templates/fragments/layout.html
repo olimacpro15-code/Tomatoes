@@ -34,6 +34,9 @@
             <th:block th:replace="~{fragments/componentes :: item('/lotes','grid-3x3-gap','Lotes')}"></th:block>
             <th:block th:replace="~{fragments/componentes :: item('/cosechas','flower2','Cosechas')}"></th:block>
         </th:block>
+        <th:block sec:authorize="hasAnyRole('TECNICO_AGRONOMO','SUPERVISOR','GERENTE','ADMINISTRADOR')">
+            <th:block th:replace="~{fragments/componentes :: item('/visitas-tecnicas','clipboard2-pulse','Visitas técnicas')}"></th:block>
+        </th:block>
 
         <th:block sec:authorize="hasAnyRole('BODEGA','SUPERVISOR','ADMINISTRADOR','ANALISTA_COMPRAS','CONTADOR','TECNICO_AGRONOMO')">
             <div class="nav-grupo">Bodega</div>
@@ -51,6 +54,11 @@
         <th:block sec:authorize="hasRole('CONTADOR')">
             <div class="nav-grupo">Compras</div>
             <th:block th:replace="~{fragments/componentes :: item('/compras/facturas','receipt','Facturas de proveedores')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: item('/compras/cuentas-por-pagar','cash-coin','Cuentas por pagar')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasAnyRole('GERENTE','ADMINISTRADOR')">
+            <div class="nav-grupo">Compras</div>
+            <th:block th:replace="~{fragments/componentes :: item('/compras/cuentas-por-pagar','cash-coin','Cuentas por pagar')}"></th:block>
         </th:block>
 
         <th:block sec:authorize="hasAnyRole('SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO')">
@@ -66,6 +74,7 @@
         </th:block>
         <th:block sec:authorize="hasRole('ADMINISTRADOR')">
             <th:block th:replace="~{fragments/componentes :: item('/roles','shield-check','Roles y permisos')}"></th:block>
+            <th:block th:replace="~{fragments/componentes :: item('/desactivaciones','person-x','Solicitudes de desactivación')}"></th:block>
         </th:block>
 
         <th:block sec:authorize="hasAnyRole('GERENTE','SUPERVISOR','ADMINISTRADOR','RESPONSABLE_TALENTO_HUMANO','CONTADOR','TECNICO_AGRONOMO')">
@@ -77,6 +86,9 @@
         </th:block>
         <th:block sec:authorize="hasRole('CONTADOR')">
             <th:block th:replace="~{fragments/componentes :: item('/reportes/costos-mano-obra','cash-stack','Costo de mano de obra')}"></th:block>
+        </th:block>
+        <th:block sec:authorize="hasAnyRole('CONTADOR','GERENTE','ADMINISTRADOR')">
+            <th:block th:replace="~{fragments/componentes :: item('/reportes/costos-operativos','graph-up-arrow','Costos por lote y periodo')}"></th:block>
         </th:block>
     </nav>
 

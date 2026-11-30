@@ -3,6 +3,7 @@ package com.tomatoes.empleados.Servicio;
 import com.tomatoes.empleados.Dto.JornadaRequest;
 import com.tomatoes.empleados.Dto.RevisionJornadaRequest;
 import com.tomatoes.empleados.Dto.ResumenCostoLaboral;
+import com.tomatoes.empleados.Dto.ResumenCostoLaboralPorCosecha;
 import com.tomatoes.empleados.Dto.ResumenHoras;
 import com.tomatoes.empleados.Entidades.Empleado;
 import com.tomatoes.empleados.Entidades.EstadoJornada;
@@ -113,5 +114,34 @@ public class JornadaService {
                     empleado.getNombres() + " " + empleado.getApellidos(),
                     horas.doubleValue(), entry.getValue().size(), empleado.getTarifaHora(), costo);
         }).sorted(Comparator.comparing(ResumenCostoLaboral::costoTotal).reversed()).collect(Collectors.toList());
+    }
+
+    public List<ResumenCostoLaboralPorCosecha> reporteCostosPorCosecha(LocalDate desde, LocalDate hasta) {
+        Map<String, List<Jornada>> porCosecha = new LinkedHashMap<>();
+        listar(null, desde, hasta).stream()
+        .filter(j -> j.getEstadoRevision() == EstadoJornada.APROBADA)
+        .forEach(j -> porCosecha.computeIfAbsent(j.getCosechaId(), key -> new ArrayList<>()).add(j));
+
+        Set<String> empleadoIds = porCosecha.values().stream().flatMap(List::stream)
+        .map(Jornada::getEmpleadoId).collect(Collectors.toSet());
+        Map<String, Empleado> catalogo = empleados.findAllById(empleadoIds).stream()
+        .collect(Collectors.toMap(Empleado::getId, e -> e));
+        return porCosecha.entrySet().stream().map(entry -> {
+            BigDecimal horas = BigDecimal.ZERO;
+            BigDecimal costo = BigDecimal.ZERO;
+            for (Jornada jornada : entry.getValue()) {
+        Empleado empleado = catalogo.get(jornada.getEmpleadoId());
+        if (empleado == null || empleado.getTarifaHora() == null) {
+            throw new NegocioException("El empleado " + jornada.getEmpleadoId()
+                    + " no tiene una tarifa por hora configurada.");
+        }
+        BigDecimal horasJornada = BigDecimal.valueOf(jornada.getHoras());
+        horas = horas.add(horasJornada);
+        costo = costo.add(horasJornada.multiply(empleado.getTarifaHora()));
+            }
+            return new ResumenCostoLaboralPorCosecha(entry.getKey(), horas.doubleValue(), entry.getValue().size(),
+            costo.setScale(2, RoundingMode.HALF_UP));
+        }).sorted(Comparator.comparing(row -> row.cosechaId() == null ? "" : row.cosechaId()))
+        .collect(Collectors.toList());
     }
 }

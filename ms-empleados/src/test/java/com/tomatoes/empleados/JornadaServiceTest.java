@@ -91,6 +91,30 @@ class JornadaServiceTest {
         assertThrows(NegocioException.class, () -> servicio.reporteCostos(null, null));
     }
 
+    @Test
+    void separaCostoLaboralPorCosechaYJornadasSinCosecha() {
+        Jornada cosecha = jornada("j1", LocalDate.of(2026, 11, 10), 4, EstadoJornada.APROBADA);
+        cosecha.setCosechaId("c1");
+        Jornada sinCosecha = jornada("j2", LocalDate.of(2026, 11, 11), 2, EstadoJornada.APROBADA);
+        Jornada pendiente = jornada("j3", LocalDate.of(2026, 11, 11), 8, EstadoJornada.PENDIENTE);
+        pendiente.setCosechaId("c1");
+        when(jornadas.findAll(any(Sort.class))).thenReturn(List.of(cosecha, sinCosecha, pendiente));
+        Empleado empleado = new Empleado();
+        empleado.setId("e1");
+        empleado.setTarifaHora(new BigDecimal("12500"));
+        when(empleados.findAllById(any())).thenReturn(List.of(empleado));
+
+        var reporte = servicio.reporteCostosPorCosecha(
+                LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 11));
+
+        assertEquals(2, reporte.size());
+        var porCosecha = reporte.stream().filter(f -> "c1".equals(f.cosechaId())).findFirst().orElseThrow();
+        var noAsignado = reporte.stream().filter(f -> f.cosechaId() == null).findFirst().orElseThrow();
+        assertEquals(new BigDecimal("50000.00"), porCosecha.costoTotal());
+        assertEquals(new BigDecimal("25000.00"), noAsignado.costoTotal());
+        assertEquals(1, porCosecha.jornadas());
+    }
+
     private Jornada jornada(String id, LocalDate fecha, double horas, EstadoJornada estado) {
         Jornada jornada = new Jornada();
         jornada.setId(id);

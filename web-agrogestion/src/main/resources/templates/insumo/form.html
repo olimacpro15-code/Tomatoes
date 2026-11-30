@@ -49,7 +49,7 @@
                 <label class="form-label" for="proveedorId">Proveedor</label>
                 <select class="form-select" id="proveedorId" name="proveedorId">
                     <option value="">Sin proveedor</option>
-                    <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${p.id == insumo['proveedorId']}">Proveedor</option>
+                    <option th:each="p : ${proveedores}" th:value="${p['id']}" th:text="${p['nombre']}" th:selected="${p['id'] == insumo['proveedorId']}">Proveedor</option>
                 </select>
             </div>
         </div>

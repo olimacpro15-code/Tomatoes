@@ -71,10 +71,19 @@ public class ProveedorWebControlador {
         }
     }
 
-    @PostMapping("/proveedores/{id}/eliminar")
+    @PostMapping("/proveedores/{id}/desactivar")
     @PreAuthorize(BODEGA)
-    public String eliminar(@PathVariable String id, RedirectAttributes ra) {
-        return Accion.hacer(ra, "/proveedores", () -> api.accion(Ms.INSUMOS, HttpMethod.DELETE, "/api/proveedores/" + id), "Proveedor eliminado.");
+    public String desactivar(@PathVariable String id, @RequestParam String motivo, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/proveedores", () -> api.enviar(Ms.INSUMOS, HttpMethod.POST, "/api/desactivaciones",
+                Map.of("tipoEntidad", "PROVEEDOR", "entidadId", id, "motivo", motivo)),
+                "Solicitud de desactivación enviada para aprobación.");
+    }
+
+    @PostMapping("/proveedores/{id}/activar")
+    @PreAuthorize(BODEGA)
+    public String activar(@PathVariable String id, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/proveedores", () -> api.accion(Ms.INSUMOS, HttpMethod.PUT,
+                "/api/proveedores/" + id + "/activar"), "Proveedor reactivado.");
     }
 
     private String formulario(Model model, Map<String, Object> datos, ApiException e) {

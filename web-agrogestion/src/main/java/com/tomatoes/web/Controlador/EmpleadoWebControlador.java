@@ -78,8 +78,10 @@ public class EmpleadoWebControlador {
 
     @PostMapping("/empleados/{id}/desactivar")
     @PreAuthorize(ADMIN)
-    public String desactivar(@PathVariable String id, RedirectAttributes ra) {
-        return Accion.hacer(ra, "/empleados", () -> api.accion(Ms.EMPLEADOS, HttpMethod.DELETE, "/api/empleados/" + id), "Empleado desactivado.");
+    public String desactivar(@PathVariable String id, @RequestParam String motivo, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/empleados", () -> api.enviar(Ms.EMPLEADOS, HttpMethod.POST, "/api/desactivaciones",
+                Map.of("tipoEntidad", "EMPLEADO", "entidadId", id, "motivo", motivo)),
+                "Solicitud de desactivación enviada para aprobación.");
     }
 
     @PostMapping("/empleados/{id}/activar")

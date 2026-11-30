@@ -83,8 +83,12 @@ public class InsumoService {
     }
 
     private void validarProveedor(String proveedorId) {
-        if (proveedorId != null && !proveedorId.isBlank() && !proveedores.existsById(proveedorId)) {
-            throw new NegocioException("El proveedor seleccionado no existe.");
+        if (proveedorId != null && !proveedorId.isBlank()) {
+            var proveedor = proveedores.findById(proveedorId)
+                    .orElseThrow(() -> new NegocioException("El proveedor seleccionado no existe."));
+            if (proveedor.getEstado() != null && proveedor.getEstado() != Estado.ACTIVO) {
+                throw new NegocioException("El proveedor seleccionado está desactivado.");
+            }
         }
     }
 }

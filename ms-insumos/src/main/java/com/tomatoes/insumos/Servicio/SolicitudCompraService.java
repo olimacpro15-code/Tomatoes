@@ -54,6 +54,9 @@ public class SolicitudCompraService {
 
         Proveedor proveedor = proveedores.findById(request.proveedorId())
                 .orElseThrow(() -> new NoEncontradoException("No existe el proveedor con id " + request.proveedorId()));
+        if (proveedor.getEstado() != null && proveedor.getEstado() != Estado.ACTIVO) {
+            throw new NegocioException("No se puede solicitar una compra a un proveedor desactivado.");
+        }
 
         SolicitudCompra solicitud = new SolicitudCompra();
         solicitud.setInsumoId(insumo.getId());

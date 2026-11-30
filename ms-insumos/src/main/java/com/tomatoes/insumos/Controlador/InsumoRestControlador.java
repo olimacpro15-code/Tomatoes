@@ -62,13 +62,6 @@ public class InsumoRestControlador {
         return servicio.actualizar(id, request);
     }
 
-    @Operation(summary = "Desactivar insumo", description = "Borrado lógico: se conserva el historial de movimientos.")
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('BODEGA')")
-    public Insumo desactivar(@PathVariable String id) {
-        return servicio.cambiarEstado(id, Estado.INACTIVO);
-    }
-
     @Operation(summary = "Reactivar insumo")
     @PutMapping("/{id}/activar")
     @PreAuthorize("hasRole('BODEGA')")

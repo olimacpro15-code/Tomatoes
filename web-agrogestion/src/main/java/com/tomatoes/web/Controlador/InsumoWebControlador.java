@@ -90,8 +90,10 @@ public class InsumoWebControlador {
 
     @PostMapping("/insumos/{id}/desactivar")
     @PreAuthorize(BODEGA)
-    public String desactivar(@PathVariable String id, RedirectAttributes ra) {
-        return Accion.hacer(ra, "/insumos", () -> api.accion(Ms.INSUMOS, HttpMethod.DELETE, "/api/insumos/" + id), "Insumo desactivado.");
+    public String desactivar(@PathVariable String id, @RequestParam String motivo, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/insumos", () -> api.enviar(Ms.INSUMOS, HttpMethod.POST, "/api/desactivaciones",
+                Map.of("tipoEntidad", "INSUMO", "entidadId", id, "motivo", motivo)),
+                "Solicitud de desactivación enviada para aprobación.");
     }
 
     @PostMapping("/insumos/{id}/activar")
@@ -104,7 +106,8 @@ public class InsumoWebControlador {
         model.addAttribute("insumo", datos);
         model.addAttribute("categorias", CATEGORIAS);
         model.addAttribute("unidades", UNIDADES);
-        model.addAttribute("proveedores", api.lista(Ms.INSUMOS, "/api/proveedores"));
+        model.addAttribute("proveedores", api.lista(Ms.INSUMOS, "/api/proveedores").stream()
+                .filter(p -> !"INACTIVO".equals(p.get("estado"))).toList());
         if (e != null) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("errores", e.getErrores());

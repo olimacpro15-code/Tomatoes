@@ -39,8 +39,9 @@
                     <td><span th:replace="~{fragments/componentes :: estado(${l.estado})}"></span></td>
                     <td class="celda-acciones" sec:authorize="hasRole('SUPERVISOR')">
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:href="@{/lotes/{id}/editar(id=${l.id})}" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
-                        <form th:if="${l.estado == 'ACTIVO'}" th:action="@{/lotes/{id}/desactivar(id=${l.id})}" method="post" data-confirmar="¿Desactivar este lote? No se puede si tiene cosechas planeadas o en curso.">
-                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Desactivar" aria-label="Desactivar"><i class="bi bi-slash-circle"></i></button>
+                        <form th:if="${l.estado == 'ACTIVO'}" th:action="@{/lotes/{id}/desactivar(id=${l.id})}" method="post" class="d-flex gap-1" data-confirmar="¿Enviar esta solicitud a un Administrador? No se puede aprobar si tiene cosechas planeadas o en curso.">
+                            <input class="form-control form-control-sm" name="motivo" maxlength="500" placeholder="Motivo" required aria-label="Motivo de desactivación">
+                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Solicitar desactivación" aria-label="Solicitar desactivación"><i class="bi bi-slash-circle"></i></button>
                         </form>
                         <form th:unless="${l.estado == 'ACTIVO'}" th:action="@{/lotes/{id}/activar(id=${l.id})}" method="post">
                             <button class="btn btn-outline-secondary btn-sm btn-icono" title="Reactivar" aria-label="Reactivar"><i class="bi bi-arrow-counterclockwise"></i></button>

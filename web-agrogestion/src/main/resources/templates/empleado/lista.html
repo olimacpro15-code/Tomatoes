@@ -46,8 +46,9 @@
                     <td class="celda-acciones" sec:authorize="hasRole('ADMINISTRADOR')">
                         <a class="btn btn-outline-secondary btn-sm btn-icono" th:href="@{/empleados/{id}/editar(id=${e.id})}" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
                         <form th:if="${e.estado == 'ACTIVO'}" th:action="@{/empleados/{id}/desactivar(id=${e.id})}" method="post"
-                              data-confirmar="¿Desactivar este empleado? Ya no podrá iniciar sesión, pero se conserva su historial.">
-                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Desactivar" aria-label="Desactivar"><i class="bi bi-person-x"></i></button>
+                              class="d-flex gap-1" data-confirmar="¿Enviar solicitud para desactivar este empleado? Ya no podrá iniciar sesión si un segundo Administrador la aprueba.">
+                            <input class="form-control form-control-sm" name="motivo" maxlength="500" placeholder="Motivo" required aria-label="Motivo de desactivación">
+                            <button class="btn btn-outline-danger btn-sm btn-icono" title="Solicitar desactivación" aria-label="Solicitar desactivación"><i class="bi bi-person-x"></i></button>
                         </form>
                         <form th:unless="${e.estado == 'ACTIVO'}" th:action="@{/empleados/{id}/activar(id=${e.id})}" method="post">
                             <button class="btn btn-outline-secondary btn-sm btn-icono" title="Reactivar" aria-label="Reactivar"><i class="bi bi-person-check"></i></button>

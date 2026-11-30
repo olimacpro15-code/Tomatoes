@@ -76,8 +76,10 @@ public class LoteWebControlador {
 
     @PostMapping("/lotes/{id}/desactivar")
     @PreAuthorize(SUP)
-    public String desactivar(@PathVariable String id, RedirectAttributes ra) {
-        return Accion.hacer(ra, "/lotes", () -> api.accion(Ms.COSECHAS, HttpMethod.DELETE, "/api/lotes/" + id), "Lote desactivado.");
+    public String desactivar(@PathVariable String id, @RequestParam String motivo, RedirectAttributes ra) {
+        return Accion.hacer(ra, "/lotes", () -> api.enviar(Ms.COSECHAS, HttpMethod.POST, "/api/desactivaciones",
+                Map.of("tipoEntidad", "LOTE", "entidadId", id, "motivo", motivo)),
+                "Solicitud de desactivación enviada para aprobación.");
     }
 
     @PostMapping("/lotes/{id}/activar")

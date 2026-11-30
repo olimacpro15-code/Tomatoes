@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Registrar visita técnica', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Registrar visita técnica</h1>
+            <p class="subtitulo-pagina">Documenta una visita realizada, sus hallazgos y recomendaciones.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/visitas-tecnicas}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+    </div>
+
+    <form class="tarjeta tarjeta-cuerpo" method="post" th:action="@{/visitas-tecnicas}">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label campo-requerido" for="loteId">Lote</label>
+                <select class="form-select" id="loteId" name="loteId" required>
+                    <option value="" disabled selected>Seleccione un lote</option>
+                    <option th:each="l : ${lotes}" th:value="${l['id']}" th:text="${l['nombre']}"
+                            th:selected="${visita['loteId'] == l['id']}">Lote</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="cosechaId">Cosecha (opcional)</label>
+                <select class="form-select" id="cosechaId" name="cosechaId">
+                    <option value="">Sin cosecha asociada</option>
+                    <option th:each="c : ${cosechas}" th:value="${c['id']}" th:data-lote="${c['loteId']}"
+                            th:text="${c['id'] + ' — ' + c['loteId']}" th:selected="${visita['cosechaId'] == c['id']}">Cosecha</option>
+                </select>
+                <div class="form-text">La cosecha debe pertenecer al lote seleccionado.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label campo-requerido" for="fecha">Fecha de visita</label>
+                <input class="form-control" type="date" id="fecha" name="fecha" required th:value="${visita['fecha']}">
+            </div>
+            <div class="col-12">
+                <label class="form-label campo-requerido" for="hallazgos">Hallazgos</label>
+                <textarea class="form-control" id="hallazgos" name="hallazgos" rows="3" maxlength="2000" required
+                          th:text="${visita['hallazgos']}"></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label campo-requerido" for="recomendaciones">Recomendaciones</label>
+                <textarea class="form-control" id="recomendaciones" name="recomendaciones" rows="3" maxlength="2000" required
+                          th:text="${visita['recomendaciones']}"></textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>Guardar visita</button>
+        </div>
+    </form>
+
+    <script>
+        const lote = document.getElementById('loteId');
+        const cosecha = document.getElementById('cosechaId');
+        const filtrarCosechas = () => {
+            Array.from(cosecha.options).forEach(opcion => {
+                if (!opcion.value) return;
+                opcion.hidden = opcion.dataset.lote !== lote.value;
+                if (opcion.selected && opcion.hidden) cosecha.value = '';
+            });
+        };
+        lote.addEventListener('change', filtrarCosechas);
+        filtrarCosechas();
+    </script>
+</section>
+</body>
+</html>

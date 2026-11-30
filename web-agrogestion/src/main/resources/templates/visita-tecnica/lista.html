@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Visitas técnicas', ~{::section})}">
+<body>
+<section>
+    <div class="pagina-encabezado">
+        <div>
+            <h1 class="titulo-pagina">Visitas técnicas</h1>
+            <p class="subtitulo-pagina">Hallazgos y recomendaciones registrados por el Técnico Agrónomo.</p>
+        </div>
+        <a class="btn btn-primary" sec:authorize="hasRole('TECNICO_AGRONOMO')" th:href="@{/visitas-tecnicas/nueva}">
+            <i class="bi bi-plus-lg me-1"></i>Registrar visita
+        </a>
+    </div>
+
+    <div class="tarjeta">
+        <th:block th:if="${#lists.isEmpty(visitas)}">
+            <div th:replace="~{fragments/componentes :: vacio('Sin visitas técnicas', 'Las visitas realizadas aparecerán aquí.')}"></div>
+        </th:block>
+        <div class="tabla-responsive" th:unless="${#lists.isEmpty(visitas)}">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Lote</th><th>Cosecha</th><th>Técnico</th><th>Hallazgos</th><th>Recomendaciones</th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${visitas}">
+                    <td th:text="${v['fecha']}">Fecha</td>
+                    <td th:text="${v['loteNombre']}">Lote</td>
+                    <td th:text="${v['cosechaId'] ?: '-'}">-</td>
+                    <td th:text="${v['tecnicoNombre']}">Técnico</td>
+                    <td th:text="${v['hallazgos']}">Hallazgos</td>
+                    <td th:text="${v['recomendaciones']}">Recomendaciones</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -30,3 +30,11 @@ Tomatoes usa Spring Boot, MongoDB por microservicio, JWT compartido y una aplica
 - Crear una segunda entidad desconectada de las solicitudes actuales: duplicaría el flujo de compra ya entregado.
 - Implementar pagos o historial tarifario: no forman parte del delta aprobado.
 - Permitir que el Supervisor apruebe su propia inspección: contradice la separación de rol acordada.
+
+## Decisiones del delta de integración y release (29 de noviembre de 2026)
+
+8. **Pagos completos y cuentas por pagar.** El Contador registra un solo pago por el total de una factura. Se persiste fecha, método y referencia; las facturas no pagadas forman el saldo de cuentas por pagar. No se incluyen cuotas ni abonos parciales.
+9. **Asistencia técnica.** El Técnico Agrónomo registra visitas ya realizadas, asociadas a un lote y opcionalmente a una cosecha del mismo lote. No se crea un flujo de agenda ni aprobación.
+10. **Desactivación con doble control.** Las entidades se conservan en su microservicio y las solicitudes se almacenan allí. Un Administrador distinto del solicitante puede aprobar o rechazar; se mantienen validaciones y auditoría. El proveedor se desactiva lógicamente para conservar referencias históricas.
+11. **Costos consolidados.** La atribución laboral a un lote requiere una jornada aprobada con cosecha y una cosecha existente. Las jornadas sin cosecha quedan separadas. El costo de insumos usa el snapshot por cosecha y la tarifa laboral se identifica como vigente/no histórica.
+12. **UAT y release.** Las pruebas automatizadas constituyen evidencia técnica, no aceptación de negocio. Se mantiene la UAT pendiente de validación del usuario y se registra una recomendación técnica, sin aprobar release automáticamente.

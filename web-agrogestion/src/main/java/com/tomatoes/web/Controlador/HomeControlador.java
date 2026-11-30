@@ -64,6 +64,8 @@ public class HomeControlador {
         List<Map<String, Object>> empleados = Datos.segura(() -> api.lista(Ms.EMPLEADOS, "/api/empleados", Datos.filtro("estado", "ACTIVO")), "empleados", avisos);
         List<Map<String, Object>> lotes = Datos.segura(() -> api.lista(Ms.COSECHAS, "/api/lotes", Datos.filtro("estado", "ACTIVO")), "cosechas", avisos);
         List<Map<String, Object>> produccion = Datos.segura(() -> api.lista(Ms.COSECHAS, "/api/reportes/produccion", Datos.filtro("desde", Datos.hace(90))), "cosechas", avisos);
+        List<Map<String, Object>> cuentasPorPagar = Datos.segura(
+                () -> api.lista(Ms.INSUMOS, "/api/compras/cuentas-por-pagar"), "insumos", avisos);
 
         Map<String, String> nombresLotes = Datos.indexar(lotes, "id", "nombre");
         enCurso.forEach(c -> c.put("loteNombre", nombresLotes.getOrDefault(String.valueOf(c.get("loteId")), "Lote")));
@@ -77,6 +79,8 @@ public class HomeControlador {
         model.addAttribute("enCurso", enCurso.stream().limit(6).toList());
         model.addAttribute("produccion", produccion.stream().limit(6).toList());
         model.addAttribute("totalKg", Datos.suma(produccion, "totalKg"));
+        model.addAttribute("totalCuentasPorPagar", Datos.suma(cuentasPorPagar, "monto"));
+        model.addAttribute("facturasPendientes", cuentasPorPagar.size());
         model.addAttribute("avisos", avisos);
         return "panel";
     }

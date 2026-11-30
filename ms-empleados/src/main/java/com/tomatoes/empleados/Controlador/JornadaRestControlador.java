@@ -3,6 +3,7 @@ package com.tomatoes.empleados.Controlador;
 import com.tomatoes.empleados.Dto.JornadaRequest;
 import com.tomatoes.empleados.Dto.RevisionJornadaRequest;
 import com.tomatoes.empleados.Dto.ResumenCostoLaboral;
+import com.tomatoes.empleados.Dto.ResumenCostoLaboralPorCosecha;
 import com.tomatoes.empleados.Dto.ResumenHoras;
 import com.tomatoes.empleados.Entidades.Jornada;
 import com.tomatoes.empleados.Seguridad.UsuarioAutenticado;
@@ -78,5 +79,15 @@ public class JornadaRestControlador {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
         return servicio.reporteCostos(desde, hasta);
+    }
+
+    @Operation(summary = "Costo de mano de obra aprobado por cosecha",
+            description = "Usa jornadas aprobadas y tarifa vigente; las jornadas sin cosecha se devuelven con cosechaId nulo.")
+    @GetMapping("/reporte-costos-cosecha")
+    @PreAuthorize("hasAnyRole('CONTADOR','ADMINISTRADOR','GERENTE')")
+    public List<ResumenCostoLaboralPorCosecha> reporteCostosPorCosecha(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        return servicio.reporteCostosPorCosecha(desde, hasta);
     }
 }
