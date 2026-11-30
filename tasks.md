@@ -137,7 +137,9 @@ La integración de consumo REST se verificó con un servidor HTTP simulado (éxi
 | `ms-empleados` | 14 | Pasaron |
 | `ms-insumos` | 27 | Pasaron |
 | `ms-cosechas` | 22 | Pasaron |
-| `web-agrogestion` | 12 | Pasaron, incluyendo vistas y matriz de permisos |
-| **Total** | **75** | **Pasaron** |
+| `web-agrogestion` | 16 | Pasaron, incluyendo vistas, inicio por rol y matriz de permisos |
+| **Total** | **79** | **Pasaron** |
 
 El checklist de UAT y la recomendación técnica están en `uat-checklist.md` y `release-readiness.md`. La UAT de negocio sigue pendiente; no se ha probado la integración contra MongoDB ni contra los microservicios desplegados. La recomendación registrada es mantener el release en espera hasta completar esas validaciones.
+
+La regresión final también confirma que Bodega ve `Recibir` solo para órdenes `EMITIDA`; si la solicitud sigue `SOLICITADA`, la vista indica que Compras debe emitirla primero. Se alinearon las tarjetas de inicio y permisos de solo lectura para los flujos de los cinco roles nuevos.

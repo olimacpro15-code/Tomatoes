@@ -5,9 +5,11 @@
 
 ## Evidencia favorable
 
-- Pasaron 75 pruebas automatizadas: `ms-empleados` (14), `ms-insumos` (27), `ms-cosechas` (22) y `web-agrogestion` (12).
+- Pasaron 79 pruebas automatizadas: `ms-empleados` (14), `ms-insumos` (27), `ms-cosechas` (22) y `web-agrogestion` (16).
 - La prueba web verifica los permisos de los diez roles para las nuevas rutas y acciones; las pruebas también cubren pagos, visitas, costos y solicitudes de desactivación.
 - Las vistas de Sprint 3 y los formularios de compra/insumos se renderizan en pruebas. Los proveedores inactivos no aparecen como opción en esos formularios.
+- Las tarjetas de inicio por rol llevan a rutas autorizadas; se corrigieron permisos de lectura para Inspector de Calidad, Técnico Agrónomo y Contador.
+- Una prueba de vista confirma que Bodega ve **Recibir** en órdenes `EMITIDA` y que las solicitudes aún no emitidas explican el paso pendiente.
 - `spec.md`, `ADR-003-sprint3.md` y `tasks.md` reflejan el delta aprobado y sus criterios.
 
 ## Pendientes antes de liberar
