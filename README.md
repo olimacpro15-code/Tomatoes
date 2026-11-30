@@ -112,3 +112,5 @@ mvn test
 
 Las pruebas unitarias y web cubren servicios, vistas y permisos. La validación automatizada no reemplaza la UAT de negocio ni la prueba de integración en un entorno desplegado con MongoDB y los microservicios conectados.
 
+La plataforma esta diseñada y creada por... Juan Camilo Guerrero Diaz, Joel David León Escobar, Miguel Ángel Mendoza Mantilla
+
